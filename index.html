@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="ru" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СкладKPI Pro — Панель начальника склада</title>
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <!-- D3.js для интерактивных графиков -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Корневой контейнер -->
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Боковая панель навигации (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <!-- Бренд -->
+      <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">СкладKPI</h1>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">PRO</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Кабинет начальника склада</p>
+        </div>
+      </div>
+
+      <!-- Пункты навигации -->
+      <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto" aria-label="Основная навигация">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 12a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+          </svg>
+          <span>Сводка и аналитика</span>
+        </button>
+
+        <button data-nav="manager" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+          </svg>
+          <span>Мои KPI и премия</span>
+        </button>
+
+        <button data-nav="tasks" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Задачи и операции</span>
+          <span id="sidebar-tasks-badge" class="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">0</span>
+        </button>
+
+        <button data-nav="shifts" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Смены и график</span>
+        </button>
+
+        <button data-nav="departments" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span>Отделы склада</span>
+        </button>
+
+        <button data-nav="employees" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Сотрудники и премии</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
+          <button data-nav="formulas" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Формулы и экспорт</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Нижняя панель действий -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <button id="btn-shift-entry-sidebar" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Внести итоги смены</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-export-excel-sidebar" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Excel</span>
+          </button>
+          <button id="btn-copy-report-sidebar" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>Отчёт</span>
+          </button>
+        </div>
+
+        <button id="btn-reset-demo-sidebar" class="w-full text-center text-[11px] font-medium text-slate-400 hover:text-rose-500 transition-colors pt-1">
+          Сбросить к демо-данным
+        </button>
+      </div>
+    </aside>
+
+    <!-- Правая рабочая область -->
+    <div class="flex-1 flex flex-col lg:pl-72 min-w-0 pb-20 lg:pb-8">
+      <!-- Верхняя шапка -->
+      <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="page-title" class="text-base sm:text-xl font-bold text-slate-900 dark:text-white truncate">Сводка и аналитика</h2>
+              <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">Оперативный контроль показателей склада</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-quick-task" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span class="hidden sm:inline">Новая задача</span>
+              <span class="sm:hidden">Задача</span>
+            </button>
+
+            <button id="btn-quick-shift" class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors" title="Внести итоги смены">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </button>
+
+            <button id="btn-theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Сменить тему">
+              <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Контент активной вкладки -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <!-- Рендерится динамически -->
+      </main>
+    </div>
+
+    <!-- Мобильная нижняя панель (5 крупных кнопок с удобными зонами нажатия) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-2 py-1.5" aria-label="Мобильная навигация">
+      <div class="grid grid-cols-5 gap-1">
+        <button data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 12a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+          </svg>
+          <span>Сводка</span>
+        </button>
+
+        <button data-nav="tasks" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>Задачи</span>
+        </button>
+
+        <button data-nav="shifts" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Смены</span>
+        </button>
+
+        <button data-nav="employees" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197" />
+          </svg>
+          <span>Премии</span>
+        </button>
+
+        <button id="btn-mobile-more" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Меню</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Единое модальное окно -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Заголовок</h3>
+        <button id="modal-close" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[78vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Скрытый input для импорта JSON-бэкапа -->
+  <input id="input-import-json" type="file" accept=".json" class="hidden" />
+
+  <!-- Всплывающие уведомления (Toast) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. КОНСТАНТЫ И СПРАВОЧНИКИ
+      // =========================================================================
+      const STORAGE_KEY = 'sklad_kpi_pro_v2';
+
+      const PAGE_META = {
+        dashboard: {
+          title: 'Сводка и аналитика',
+          subtitle: 'Общий контроль KPI склада, динамика смен, премии и проблемные зоны'
+        },
+        manager: {
+          title: 'Мои KPI и премия руководителя',
+          subtitle: 'Личная карта эффективности начальника склада и расчёт вознаграждения'
+        },
+        tasks: {
+          title: 'Задачи и операции',
+          subtitle: 'Постановка заданий по сменам, ввод факта, брака и автоматический расчёт KPI'
+        },
+        shifts: {
+          title: 'Учёт смен и график работы',
+          subtitle: 'Табель выходов, контроль дневных и ночных смен, переработок и посещаемости'
+        },
+        departments: {
+          title: 'Отделы склада',
+          subtitle: 'Эффективность участков, дневные планы и точность по подразделениям'
+        },
+        employees: {
+          title: 'Сотрудники и ведомость премий',
+          subtitle: 'Рейтинг персонала, индивидуальный KPI и автоматический расчёт премий'
+        },
+        formulas: {
+          title: 'Формулы расчёта и экспорт в Excel',
+          subtitle: 'Гибкая настройка весов KPI, шкалы премирования, симулятор и выгрузка CSV'
+        }
+      };
+
+      const STATUS_LABELS = {
+        todo: { label: 'К выполнению', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+        in_progress: { label: 'В работе', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+        done: { label: 'Выполнена', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+        overdue: { label: 'Просрочена', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' }
+      };
+
+      const PRIORITY_LABELS = {
+        high: { label: 'Высокий', cls: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-900' },
+        medium: { label: 'Средний', cls: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900' },
+        low: { label: 'Низкий', cls: 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700' }
+      };
+
+      const SHIFT_TYPES = {
+        day: { code: 'Д', label: 'День (08–20)', hours: 11, cls: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800' },
+        night: { code: 'Н', label: 'Ночь (20–08)', hours: 11, cls: 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300 dark:border-indigo-800' },
+        off: { code: 'В', label: 'Выходной', hours: 0, cls: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700' },
+        sick: { code: 'Б', label: 'Больничный', hours: 0, cls: 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/40 dark:text-sky-300 dark:border-sky-800' },
+        absent: { code: 'П', label: 'Прогул / Опозд.', hours: 0, cls: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-800' }
+      };
+
+      const SHIFT_CYCLE = ['day', 'night', 'off', 'sick', 'absent'];
+      const WEEK_DAYS = [
+        { key: 'Mon', label: 'Пн', date: '14.12' },
+        { key: 'Tue', label: 'Вт', date: '15.12' },
+        { key: 'Wed', label: 'Ср', date: '16.12' },
+        { key: 'Thu', label: 'Чт', date: '17.12' },
+        { key: 'Fri', label: 'Пт', date: '18.12' },
+        { key: 'Sat', label: 'Сб', date: '19.12' },
+        { key: 'Sun', label: 'Вс', date: '20.12' }
+      ];
+
+      // =========================================================================
+      // 2. ИСХОДНОЕ СОСТОЯНИЕ ПО УМОЛЧАНИЮ
+      // =========================================================================
+      function getDefaultState() {
+        return {
+          theme: 'light',
+          activeView: 'dashboard',
+          filters: {
+            taskDept: 'all',
+            taskStatus: 'all',
+            taskShift: 'all',
+            taskSearch: '',
+            empDept: 'all',
+            empSearch: '',
+            shiftDept: 'all'
+          },
+          // Настраиваемые формулы KPI и шкала премирования
+          formulas: {
+            currency: '€',
+            maxKpiCap: 120,
+            // Веса KPI сотрудника (сумма желательно 100)
+            empWeightPerf: 50,
+            empWeightAcc: 30,
+            empWeightDisc: 20,
+            // Веса KPI отдела
+            deptWeightPerf: 55,
+            deptWeightAcc: 30,
+            deptWeightSla: 15,
+            // Штрафы в задачах
+            taskErrorPenalty: 4,
+            taskOverduePenalty: 10,
+            // Шкала премирования от итогового KPI
+            bonusTierLowMax: 79,      // Ниже 80% -> 0% премии
+            bonusTierMidMin: 80,      // 80%..94% -> 70% премии
+            bonusTierMidMult: 70,
+            bonusTierNormMin: 95,     // 95%..104% -> 100% премии
+            bonusTierNormMult: 100,
+            bonusTierHighMin: 105,    // >= 105% -> 125% премии
+            bonusTierHighMult: 125,
+            bonusErrorDeduction: 15,  // Вычет из премии за 1 ошибку (в выбранной валюте)
+            bonusAbsentDeduction: 40, // Вычет за 1 прогул
+            overtimeHourRate: 12      // Доплата за 1 час переработки
+          },
+          managerProfile: {
+            name: 'Начальник склада',
+            baseBonus: 800
+          },
+          departments: [
+            { id: 'dept-rec', name: 'Приёмка товара', code: 'ПРМ', unit: 'паллет', dailyTarget: 120, color: '#6366f1' },
+            { id: 'dept-put', name: 'Хранение и размещение', code: 'ХРН', unit: 'паллет', dailyTarget: 140, color: '#0ea5e9' },
+            { id: 'dept-pick', name: 'Комплектация (Сборка)', code: 'СБР', unit: 'строк', dailyTarget: 850, color: '#10b981' },
+            { id: 'dept-ship', name: 'Отгрузка и экспедиция', code: 'ОТГ', unit: 'заказов', dailyTarget: 180, color: '#f59e0b' },
+            { id: 'dept-qa', name: 'Контроль и ОТК', code: 'ОТК', unit: 'ячеек', dailyTarget: 200, color: '#ec4899' }
+          ],
+          employees: [
+            {
+              id: 'emp-1', name: 'Алексей Смирнов', role: 'Старший приёмщик', deptId: 'dept-rec',
+              discipline: 98, baseBonus: 350, overtimeHours: 2,
+              schedule: { Mon: 'day', Tue: 'day', Wed: 'off', Thu: 'off', Fri: 'day', Sat: 'day', Sun: 'off' }
+            },
+            {
+              id: 'emp-2', name: 'Дмитрий Волков', role: 'Водитель ричтрака', deptId: 'dept-put',
+              discipline: 96, baseBonus: 380, overtimeHours: 3,
+              schedule: { Mon: 'day', Tue: 'day', Wed: 'day', Thu: 'off', Fri: 'off', Sat: 'night', Sun: 'night' }
+            },
+            {
+              id: 'emp-3', name: 'Елена Кузнецова', role: 'Комплектовщик', deptId: 'dept-pick',
+              discipline: 100, baseBonus: 320, overtimeHours: 1,
+              schedule: { Mon: 'day', Tue: 'day', Wed: 'day', Thu: 'day', Fri: 'off', Sat: 'off', Sun: 'day' }
+            },
+            {
+              id: 'emp-4', name: 'Сергей Морозов', role: 'Комплектовщик', deptId: 'dept-pick',
+              discipline: 86, baseBonus: 300, overtimeHours: 0,
+              schedule: { Mon: 'night', Tue: 'absent', Wed: 'night', Thu: 'off', Fri: 'off', Sat: 'day', Sun: 'day' }
+            },
+            {
+              id: 'emp-5', name: 'Игорь Петров', role: 'Кладовщик отгрузки', deptId: 'dept-ship',
+              discipline: 97, baseBonus: 340, overtimeHours: 2,
+              schedule: { Mon: 'day', Tue: 'day', Wed: 'off', Thu: 'day', Fri: 'day', Sat: 'off', Sun: 'off' }
+            },
+            {
+              id: 'emp-6', name: 'Ольга Соколова', role: 'Контролёр ОТК', deptId: 'dept-qa',
+              discipline: 99, baseBonus: 330, overtimeHours: 0,
+              schedule: { Mon: 'day', Tue: 'day', Wed: 'day', Thu: 'day', Fri: 'day', Sat: 'off', Sun: 'off' }
+            },
+            {
+              id: 'emp-7', name: 'Максим Лебедев', role: 'Приёмщик', deptId: 'dept-rec',
+              discipline: 91, baseBonus: 290, overtimeHours: 0,
+              schedule: { Mon: 'night', Tue: 'night', Wed: 'off', Thu: 'off', Fri: 'night', Sat: 'night', Sun: 'off' }
+            },
+            {
+              id: 'emp-8', name: 'Антон Новиков', role: 'Кладовщик отгрузки', deptId: 'dept-ship',
+              discipline: 93, baseBonus: 310, overtimeHours: 1,
+              schedule: { Mon: 'off', Tue: 'night', Wed: 'night', Thu: 'night', Fri: 'off', Sat: 'off', Sun: 'night' }
+            }
+          ],
+          tasks: [
+            {
+              id: 't-101', title: 'Приёмка фуры №44 (СеверЛогистик)', deptId: 'dept-rec', empId: 'emp-1',
+              shift: 'day', planQty: 66, actualQty: 70, unit: 'паллет', errors: 0,
+              priority: 'high', status: 'done', dueDate: '2026-12-15', completedOnTime: true,
+              note: 'Разгрузили досрочно, все паллеты промаркированы.'
+            },
+            {
+              id: 't-102', title: 'Приёмка ночного сборного груза (Ворота 3)', deptId: 'dept-rec', empId: 'emp-7',
+              shift: 'night', planQty: 54, actualQty: 50, unit: 'паллет', errors: 1,
+              priority: 'medium', status: 'done', dueDate: '2026-12-15', completedOnTime: true,
+              note: '1 паллета с повреждённым коробом, оформлен акт.'
+            },
+            {
+              id: 't-103', title: 'Размещение паллет в высотную зону А-Б', deptId: 'dept-put', empId: 'emp-2',
+              shift: 'day', planQty: 140, actualQty: 144, unit: 'паллет', errors: 0,
+              priority: 'medium', status: 'done', dueDate: '2026-12-15', completedOnTime: true,
+              note: 'Без расхождений по адресам.'
+            },
+            {
+              id: 't-104', title: 'Сборка срочных заказов маркетплейсов (Утро)', deptId: 'dept-pick', empId: 'emp-3',
+              shift: 'day', planQty: 450, actualQty: 495, unit: 'строк', errors: 0,
+              priority: 'high', status: 'done', dueDate: '2026-12-15', completedOnTime: true,
+              note: 'Перевыполнение плана на 10%, 0 ошибок.'
+            },
+            {
+              id: 't-105', title: 'Ночная сборка оптовых заказов (Регионы)', deptId: 'dept-pick', empId: 'emp-4',
+              shift: 'night', planQty: 400, actualQty: 335, unit: 'строк', errors: 3,
+              priority: 'high', status: 'overdue', dueDate: '2026-12-15', completedOnTime: false,
+              note: 'Задержка из-за пересорта в ячейке C-14.'
+            },
+            {
+              id: 't-106', title: 'Отгрузка маршрутов 1–6 (Сетевой ритейл)', deptId: 'dept-ship', empId: 'emp-5',
+              shift: 'day', planQty: 100, actualQty: 105, unit: 'заказов', errors: 0,
+              priority: 'high', status: 'done', dueDate: '2026-12-15', completedOnTime: true,
+              note: 'Машины отправлены строго по слотам.'
+            },
+            {
+              id: 't-107', title: 'Отгрузка ночных маршрутов 7–10', deptId: 'dept-ship', empId: 'emp-8',
+              shift: 'night', planQty: 80, actualQty: 68, unit: 'заказов', errors: 1,
+              priority: 'medium', status: 'in_progress', dueDate: '2026-12-15', completedOnTime: true,
+              note: 'Осталось погрузить последнюю машину.'
+            },
+            {
+              id: 't-108', title: 'Инвентаризация зоны мелкоштучного хранения', deptId: 'dept-qa', empId: 'emp-6',
+              shift: 'day', planQty: 200, actualQty: 215, unit: 'ячеек', errors: 0,
+              priority: 'medium', status: 'done', dueDate: '2026-12-15', completedOnTime: true,
+              note: 'Проверка завершена, остатки выверены.'
+            },
+            {
+              id: 't-109', title: 'Подготовка буфера кросс-докинга к приёмке', deptId: 'dept-rec', empId: 'emp-1',
+              shift: 'day', planQty: 40, actualQty: 0, unit: 'паллет', errors: 0,
+              priority: 'low', status: 'todo', dueDate: '2026-12-16', completedOnTime: true,
+              note: 'Освободить линии 1–2 до 08:00.'
+            }
+          ],
+          managerKPIs: [
+            {
+              id: 'mkpi-1', name: 'Выполнение общего плана склада', category: 'Операции',
+              mode: 'auto_plan', weight: 30, target: 100, current: 98, unit: '%',
+              description: 'Автоматически считается как среднее выполнение плана по активным отделам.'
+            },
+            {
+              id: 'mkpi-2', name: 'Точность складских операций (без брака)', category: 'Качество',
+              mode: 'auto_accuracy', weight: 25, target: 99, current: 99.1, unit: '%',
+              description: 'Доля обработанных единиц без ошибок, брака и пересорта.'
+            },
+            {
+              id: 'mkpi-3', name: 'Соблюдение сроков задач (SLA)', category: 'Сроки',
+              mode: 'auto_sla', weight: 15, target: 95, current: 89, unit: '%',
+              description: 'Процент задач, закрытых без просрочек.'
+            },
+            {
+              id: 'mkpi-4', name: 'Укомплектованность смен и посещаемость', category: 'Персонал',
+              mode: 'auto_attendance', weight: 10, target: 98, current: 95, unit: '%',
+              description: 'Считается автоматически из табеля смен (выходы без прогулов).'
+            },
+            {
+              id: 'mkpi-5', name: 'Аудит 5S, порядок и техника безопасности', category: 'Безопасность',
+              mode: 'manual', weight: 10, target: 100, current: 96, unit: 'баллов',
+              description: 'Оценка чистоты зон, разметки, СИЗ и отсутствия травм.'
+            },
+            {
+              id: 'mkpi-6', name: 'Соблюдение бюджета смен и ФОТ', category: 'Финансы',
+              mode: 'manual', weight: 10, target: 100, current: 95, unit: '%',
+              description: 'Контроль сверхурочных часов и простоев техники.'
+            }
+          ],
+          history: [
+            { date: '09 Дек', kpi: 89, accuracy: 97.9 },
+            { date: '10 Дек', kpi: 92, accuracy: 98.4 },
+            { date: '11 Дек', kpi: 88, accuracy: 97.3 },
+            { date: '12 Дек', kpi: 96, accuracy: 99.1 },
+            { date: '13 Дек', kpi: 94, accuracy: 98.7 },
+            { date: '14 Дек', kpi: 93, accuracy: 98.5 },
+            { date: 'Сегодня', kpi: 97, accuracy: 99.2 }
+          ],
+          // Входные значения для симулятора формул
+          simulator: {
+            plan: 100,
+            actual: 106,
+            errors: 1,
+            discipline: 95,
+            baseBonus: 350,
+            overtimeHours: 2
+          }
+        };
+      }
+
+      // =========================================================================
+      // 3. ХРАНЕНИЕ ДАННЫХ (LocalStorage)
+      // =========================================================================
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            filters: { ...def.filters, ...(parsed.filters || {}) },
+            formulas: { ...def.formulas, ...(parsed.formulas || {}) },
+            managerProfile: { ...def.managerProfile, ...(parsed.managerProfile || {}) },
+            simulator: { ...def.simulator, ...(parsed.simulator || {}) }
+          };
+        } catch (err) {
+          console.error('Ошибка загрузки состояния:', err);
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          const metrics = computeAllMetrics();
+          if (state.history && state.history.length > 0) {
+            const last = state.history[state.history.length - 1];
+            last.kpi = metrics.overallWarehouseKPI;
+            last.accuracy = metrics.overallAccuracy;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Ошибка сохранения:', err);
+          showToast('Не удалось сохранить данные локально', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 4. МАТЕМАТИЧЕСКОЕ ЯДРО: ФОРМУЛЫ KPI, СМЕНЫ И ПРЕМИИ
+      // =========================================================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function formatMoney(amount) {
+        const cur = state.formulas.currency || '€';
+        const rounded = Math.round(Number(amount) || 0);
+        return `${rounded.toLocaleString('ru-RU')} ${cur}`;
+      }
+
+      /**
+       * Расчёт KPI отдельной задачи по текущим формулам
+       */
+      function calculateTaskKPI(task) {
+        const f = state.formulas;
+        const plan = Math.max(1, Number(task.planQty) || 1);
+        const actual = Math.max(0, Number(task.actualQty) || 0);
+        const errors = Math.max(0, Number(task.errors) || 0);
+
+        if (task.status === 'todo' && actual === 0) return null;
+
+        const planRatio = clamp((actual / plan) * 100, 0, f.maxKpiCap);
+        const penaltyErr = errors * Number(f.taskErrorPenalty);
+        const penaltyLate = (task.status === 'overdue' || task.completedOnTime === false) ? Number(f.taskOverduePenalty) : 0;
+
+        return clamp(Math.round(planRatio - penaltyErr - penaltyLate), 0, f.maxKpiCap);
+      }
+
+      /**
+       * Расчёт премии сотрудника на основе его KPI, ошибок, прогулов и переработок
+       */
+      function calculateBonusFromKPI(kpiScore, baseBonus, errorsCount, absentCount, overtimeHours) {
+        const f = state.formulas;
+        let multiplierPct = 0;
+        let tierLabel = 'Ниже порога';
+
+        if (kpiScore >= f.bonusTierHighMin) {
+          multiplierPct = Number(f.bonusTierHighMult);
+          tierLabel = 'Премиум-зона';
+        } else if (kpiScore >= f.bonusTierNormMin) {
+          multiplierPct = Number(f.bonusTierNormMult);
+          tierLabel = 'Целевая зона';
+        } else if (kpiScore >= f.bonusTierMidMin) {
+          multiplierPct = Number(f.bonusTierMidMult);
+          tierLabel = 'Базовая зона';
+        } else {
+          multiplierPct = 0;
+          tierLabel = 'Без премии';
+        }
+
+        const grossBonus = (Number(baseBonus) || 0) * (multiplierPct / 100);
+        const errDeduction = (Number(errorsCount) || 0) * Number(f.bonusErrorDeduction);
+        const absentDeduction = (Number(absentCount) || 0) * Number(f.bonusAbsentDeduction);
+        const overtimePay = (Number(overtimeHours) || 0) * Number(f.overtimeHourRate);
+
+        const netBonus = Math.max(0, Math.round(grossBonus - errDeduction - absentDeduction + overtimePay));
+
+        return {
+          multiplierPct,
+          tierLabel,
+          grossBonus: Math.round(grossBonus),
+          deductions: Math.round(errDeduction + absentDeduction),
+          overtimePay: Math.round(overtimePay),
+          netBonus
+        };
+      }
+
+      /**
+       * Полный пересчёт всей аналитики склада
+       */
+      function computeAllMetrics() {
+        const f = state.formulas;
+
+        // Нормализация весов сотрудника, если сумма != 100
+        const empWSum = Math.max(1, Number(f.empWeightPerf) + Number(f.empWeightAcc) + Number(f.empWeightDisc));
+        const wPerf = Number(f.empWeightPerf) / empWSum;
+        const wAcc = Number(f.empWeightAcc) / empWSum;
+        const wDisc = Number(f.empWeightDisc) / empWSum;
+
+        // Нормализация весов отдела
+        const deptWSum = Math.max(1, Number(f.deptWeightPerf) + Number(f.deptWeightAcc) + Number(f.deptWeightSla));
+        const dwPerf = Number(f.deptWeightPerf) / deptWSum;
+        const dwAcc = Number(f.deptWeightAcc) / deptWSum;
+        const dwSla = Number(f.deptWeightSla) / deptWSum;
+
+        let totalScheduledWorkDays = 0;
+        let totalAbsentDays = 0;
+
+        // 1. Расчёт по сотрудникам (включая смены и премии)
+        const employeeStats = state.employees.map(emp => {
+          const empTasks = state.tasks.filter(t => t.empId === emp.id);
+          const activeTasks = empTasks.filter(t => t.status !== 'todo' || t.actualQty > 0);
+          const doneTasks = empTasks.filter(t => t.status === 'done');
+          const overdueTasks = empTasks.filter(t => t.status === 'overdue');
+
+          let totalPlan = 0;
+          let totalActual = 0;
+          let totalErrors = 0;
+
+          activeTasks.forEach(t => {
+            totalPlan += Number(t.planQty) || 0;
+            totalActual += Number(t.actualQty) || 0;
+            totalErrors += Number(t.errors) || 0;
+          });
+
+          // Анализ графика смен за неделю
+          const sched = emp.schedule || {};
+          let dayShifts = 0;
+          let nightShifts = 0;
+          let absentDays = 0;
+          let scheduledHours = 0;
+
+          WEEK_DAYS.forEach(d => {
+            const st = sched[d.key] || 'off';
+            if (st === 'day') { dayShifts++; scheduledHours += SHIFT_TYPES.day.hours; totalScheduledWorkDays++; }
+            else if (st === 'night') { nightShifts++; scheduledHours += SHIFT_TYPES.night.hours; totalScheduledWorkDays++; }
+            else if (st === 'absent') { absentDays++; totalAbsentDays++; totalScheduledWorkDays++; }
+          });
+
+          const totalHours = scheduledHours + (Number(emp.overtimeHours) || 0);
+
+          // Метрики для KPI сотрудника
+          const performancePct = totalPlan > 0 ? clamp((totalActual / totalPlan) * 100, 0, f.maxKpiCap) : 100;
+          const accuracyPct = totalActual > 0 ? clamp(((totalActual - totalErrors) / totalActual) * 100, 0, 100) : 100;
+          const onTimePct = activeTasks.length > 0
+            ? ((activeTasks.length - overdueTasks.length) / activeTasks.length) * 100
+            : 100;
+
+          // Прогулы снижают дисциплину
+          const adjustedDiscipline = clamp((Number(emp.discipline) || 95) - (absentDays * 10), 0, 100);
+          const combinedDiscipline = adjustedDiscipline * 0.6 + onTimePct * 0.4;
+
+          const kpi = activeTasks.length > 0
+            ? clamp(Math.round(performancePct * wPerf + accuracyPct * wAcc + combinedDiscipline * wDisc), 0, f.maxKpiCap)
+            : Math.round(adjustedDiscipline);
+
+          const bonus = calculateBonusFromKPI(kpi, emp.baseBonus, totalErrors, absentDays, emp.overtimeHours);
+          const dept = state.departments.find(d => d.id === emp.deptId);
+
+          return {
+            ...emp,
+            deptName: dept ? dept.name : 'Без отдела',
+            deptCode: dept ? dept.code : '—',
+            totalTasks: empTasks.length,
+            doneTasks: doneTasks.length,
+            overdueTasks: overdueTasks.length,
+            totalPlan,
+            totalActual,
+            totalErrors,
+            dayShifts,
+            nightShifts,
+            absentDays,
+            totalHours,
+            performancePct: Math.round(performancePct),
+            accuracyPct: Number(accuracyPct.toFixed(1)),
+            adjustedDiscipline: Math.round(adjustedDiscipline),
+            kpi,
+            bonus
+          };
+        });
+
+        // 2. Расчёт по отделам
+        const departmentStats = state.departments.map(dept => {
+          const deptTasks = state.tasks.filter(t => t.deptId === dept.id);
+          const deptEmps = employeeStats.filter(e => e.deptId === dept.id);
+          const activeTasks = deptTasks.filter(t => t.status !== 'todo' || t.actualQty > 0);
+          const doneTasks = deptTasks.filter(t => t.status === 'done').length;
+          const overdueTasks = deptTasks.filter(t => t.status === 'overdue').length;
+
+          let planSum = 0;
+          let actualSum = 0;
+          let errorSum = 0;
+
+          activeTasks.forEach(t => {
+            planSum += Number(t.planQty) || 0;
+            actualSum += Number(t.actualQty) || 0;
+            errorSum += Number(t.errors) || 0;
+          });
+
+          const effectivePlan = planSum > 0 ? planSum : Number(dept.dailyTarget) || 100;
+          const completionPct = clamp((actualSum / effectivePlan) * 100, 0, f.maxKpiCap);
+          const accuracyPct = actualSum > 0 ? clamp(((actualSum - errorSum) / actualSum) * 100, 0, 100) : 100;
+          const slaPct = activeTasks.length > 0
+            ? ((activeTasks.length - overdueTasks) / activeTasks.length) * 100
+            : 100;
+
+          const kpi = activeTasks.length > 0
+            ? clamp(Math.round(completionPct * dwPerf + accuracyPct * dwAcc + slaPct * dwSla), 0, f.maxKpiCap)
+            : 0;
+
+          const deptBonusPool = deptEmps.reduce((sum, e) => sum + e.bonus.netBonus, 0);
+
+          return {
+            ...dept,
+            staffCount: deptEmps.length,
+            totalTasks: deptTasks.length,
+            doneTasks,
+            overdueTasks,
+            planSum: effectivePlan,
+            actualSum,
+            errorSum,
+            completionPct: Math.round(completionPct),
+            accuracyPct: Number(accuracyPct.toFixed(1)),
+            slaPct: Math.round(slaPct),
+            kpi,
+            deptBonusPool
+          };
+        });
+
+        // 3. Сравнение Дневной и Ночной смен
+        function calcShiftSummary(shiftKey) {
+          const sTasks = state.tasks.filter(t => (t.shift || 'day') === shiftKey && (t.status !== 'todo' || t.actualQty > 0));
+          let plan = 0, actual = 0, errors = 0, overdue = 0;
+          sTasks.forEach(t => {
+            plan += Number(t.planQty) || 0;
+            actual += Number(t.actualQty) || 0;
+            errors += Number(t.errors) || 0;
+            if (t.status === 'overdue') overdue++;
+          });
+          const perf = plan > 0 ? clamp(Math.round((actual / plan) * 100), 0, f.maxKpiCap) : 0;
+          const acc = actual > 0 ? Number(clamp(((actual - errors) / actual) * 100, 0, 100).toFixed(1)) : 100;
+          const sla = sTasks.length > 0 ? Math.round(((sTasks.length - overdue) / sTasks.length) * 100) : 100;
+          const kpi = sTasks.length > 0 ? clamp(Math.round(perf * dwPerf + acc * dwAcc + sla * dwSla), 0, f.maxKpiCap) : 0;
+          return { count: sTasks.length, plan, actual, errors, overdue, perf, acc, sla, kpi };
+        }
+
+        const shiftComparison = {
+          day: calcShiftSummary('day'),
+          night: calcShiftSummary('night')
+        };
+
+        // 4. Сводные показатели склада
+        const activeDepts = departmentStats.filter(d => d.kpi > 0);
+        const overallPlanPct = activeDepts.length > 0
+          ? Math.round(activeDepts.reduce((s, d) => s + d.completionPct, 0) / activeDepts.length)
+          : 0;
+
+        const totalActualVolume = departmentStats.reduce((s, d) => s + d.actualSum, 0);
+        const totalErrorsAll = departmentStats.reduce((s, d) => s + d.errorSum, 0);
+        const overallAccuracy = totalActualVolume > 0
+          ? Number(clamp(((totalActualVolume - totalErrorsAll) / totalActualVolume) * 100, 0, 100).toFixed(1))
+          : 100;
+
+        const allActiveTasks = state.tasks.filter(t => t.status !== 'todo' || t.actualQty > 0);
+        const totalOverdueTasks = state.tasks.filter(t => t.status === 'overdue').length;
+        const totalDoneTasks = state.tasks.filter(t => t.status === 'done').length;
+        const overallSLA = allActiveTasks.length > 0
+          ? Math.round(((allActiveTasks.length - totalOverdueTasks) / allActiveTasks.length) * 100)
+          : 100;
+
+        const attendancePct = totalScheduledWorkDays > 0
+          ? Math.round(((totalScheduledWorkDays - totalAbsentDays) / totalScheduledWorkDays) * 100)
+          : 100;
+
+        const overallWarehouseKPI = activeDepts.length > 0
+          ? Math.round(activeDepts.reduce((s, d) => s + d.kpi, 0) / activeDepts.length)
+          : 0;
+
+        const totalEmployeeBonusPool = employeeStats.reduce((s, e) => s + e.bonus.netBonus, 0);
+
+        // 5. Личные KPI начальника склада и его премия
+        let managerWeightedSum = 0;
+        let managerTotalWeight = 0;
+
+        const managerKPIsComputed = state.managerKPIs.map(item => {
+          let currentVal = Number(item.current) || 0;
+          if (item.mode === 'auto_plan') currentVal = overallPlanPct;
+          if (item.mode === 'auto_accuracy') currentVal = overallAccuracy;
+          if (item.mode === 'auto_sla') currentVal = overallSLA;
+          if (item.mode === 'auto_attendance') currentVal = attendancePct;
+
+          const target = Math.max(1, Number(item.target) || 100);
+          const achievement = clamp(Math.round((currentVal / target) * 100), 0, f.maxKpiCap);
+          const weight = Math.max(0, Number(item.weight) || 0);
+
+          managerWeightedSum += achievement * weight;
+          managerTotalWeight += weight;
+
+          return {
+            ...item,
+            computedCurrent: currentVal,
+            achievement
+          };
+        });
+
+        const managerOverallKPI = managerTotalWeight > 0
+          ? Math.round(managerWeightedSum / managerTotalWeight)
+          : 0;
+
+        const managerBonus = calculateBonusFromKPI(
+          managerOverallKPI,
+          state.managerProfile.baseBonus,
+          0,
+          0,
+          0
+        );
+
+        return {
+          employeeStats: employeeStats.sort((a, b) => b.kpi - a.kpi),
+          departmentStats,
+          shiftComparison,
+          managerKPIsComputed,
+          managerOverallKPI,
+          managerTotalWeight,
+          managerBonus,
+          overallWarehouseKPI,
+          overallPlanPct,
+          overallAccuracy,
+          overallSLA,
+          attendancePct,
+          totalActualVolume,
+          totalErrorsAll,
+          totalTasks: state.tasks.length,
+          totalDoneTasks,
+          totalOverdueTasks,
+          totalEmployeeBonusPool,
+          totalAbsentDays
+        };
+      }
+
+      // =========================================================================
+      // 5. ЭКСПОРТ В EXCEL (CSV с UTF-8 BOM) И ТЕКСТОВЫЙ ОТЧЁТ
+      // =========================================================================
+      function csvCell(val) {
+        const s = String(val === null || val === undefined ? '' : val).replace(/"/g, '""');
+        return `"${s}"`;
+      }
+
+      function downloadCSV(filename, headers, rows) {
+        try {
+          const lines = [
+            headers.map(csvCell).join(';'),
+            ...rows.map(r => r.map(csvCell).join(';'))
+          ];
+          // BOM \uFEFF гарантирует идеальное чтение кириллицы в Excel
+          const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', filename);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast(`Файл ${filename} скачан для Excel`);
+        } catch (err) {
+          console.error(err);
+          showToast('Ошибка при экспорте CSV', 'error');
+        }
+      }
+
+      function exportEmployeesCSV() {
+        const m = computeAllMetrics();
+        const cur = state.formulas.currency;
+        const headers = [
+          'Сотрудник', 'Должность', 'Отдел', 'KPI (%)', 'Выработка (%)', 'Точность (%)',
+          'Ошибки', 'Дисциплина (%)', 'Смен (День)', 'Смен (Ночь)', 'Часов всего',
+          `Базовая премия (${cur})`, 'Коэффициент (%)', `Вычеты (${cur})`, `Переработка (${cur})`, `Премия к выплате (${cur})`
+        ];
+        const rows = m.employeeStats.map(e => [
+          e.name, e.role, e.deptName, e.kpi, e.performancePct, e.accuracyPct,
+          e.totalErrors, e.adjustedDiscipline, e.dayShifts, e.nightShifts, e.totalHours,
+          e.baseBonus, e.bonus.multiplierPct, e.bonus.deductions, e.bonus.overtimePay, e.bonus.netBonus
+        ]);
+        downloadCSV(`sklad_employees_bonus_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+      }
+
+      function exportTasksCSV() {
+        const headers = ['ID', 'Задача', 'Отдел', 'Исполнитель', 'Смена', 'План', 'Факт', 'Ед.изм.', 'Ошибки', 'Статус', 'KPI (%)', 'Срок', 'Примечание'];
+        const rows = state.tasks.map(t => {
+          const dept = state.departments.find(d => d.id === t.deptId);
+          const emp = state.employees.find(e => e.id === t.empId);
+          const kpi = calculateTaskKPI(t);
+          return [
+            t.id, t.title, dept ? dept.name : '', emp ? emp.name : '',
+            t.shift === 'night' ? 'Ночная' : 'Дневная',
+            t.planQty, t.actualQty, t.unit, t.errors,
+            (STATUS_LABELS[t.status] || STATUS_LABELS.todo).label,
+            kpi !== null ? kpi : '—', t.dueDate, t.note || ''
+          ];
+        });
+        downloadCSV(`sklad_tasks_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+      }
+
+      function exportDepartmentsCSV() {
+        const m = computeAllMetrics();
+        const cur = state.formulas.currency;
+        const headers = ['Код', 'Отдел', 'Сотрудников', 'KPI (%)', 'План', 'Факт', 'Ед.изм.', 'Выработка (%)', 'Точность (%)', 'Ошибки', 'SLA (%)', `Фонд премий (${cur})`];
+        const rows = m.departmentStats.map(d => [
+          d.code, d.name, d.staffCount, d.kpi, d.planSum, d.actualSum, d.unit,
+          d.completionPct, d.accuracyPct, d.errorSum, d.slaPct, d.deptBonusPool
+        ]);
+        downloadCSV(`sklad_departments_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+      }
+
+      function exportScheduleCSV() {
+        const m = computeAllMetrics();
+        const headers = ['Сотрудник', 'Отдел', ...WEEK_DAYS.map(d => `${d.label} (${d.date})`), 'Переработка (ч)', 'Итого часов'];
+        const rows = m.employeeStats.map(e => [
+          e.name, e.deptName,
+          ...WEEK_DAYS.map(d => (SHIFT_TYPES[(e.schedule || {})[d.key] || 'off'] || SHIFT_TYPES.off).label),
+          e.overtimeHours || 0, e.totalHours
+        ]);
+        downloadCSV(`sklad_schedule_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+      }
+
+      function exportBackupJSON() {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `sklad_kpi_backup_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Резервная копия JSON сохранена');
+        } catch (err) {
+          showToast('Ошибка создания резервной копии', 'error');
+        }
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) showToast('Сводный отчёт скопирован в буфер обмена');
+          else showToast('Не удалось скопировать текст', 'error');
+        } catch (err) {
+          showToast('Ошибка копирования', 'error');
+        }
+      }
+
+      function generateAndCopyReport() {
+        const m = computeAllMetrics();
+        const today = new Date().toLocaleDateString('ru-RU');
+        const deptLines = m.departmentStats
+          .map(d => `• ${d.name}: KPI ${d.kpi}% (Факт ${d.actualSum}/${d.planSum} ${d.unit}, Ошибки: ${d.errorSum})`)
+          .join('\n');
+        const topEmp = m.employeeStats.slice(0, 3)
+          .map((e, i) => `${i + 1}. ${e.name} — KPI ${e.kpi}% | Премия: ${formatMoney(e.bonus.netBonus)}`)
+          .join('\n');
+
+        const report = [
+          `📦 СВОДКА НАЧАЛЬНИКА СКЛАДА (${today})`,
+          `====================================`,
+          `🔹 Общий KPI склада: ${m.overallWarehouseKPI}%`,
+          `🔹 Личный KPI начальника: ${m.managerOverallKPI}% (Премия: ${formatMoney(m.managerBonus.netBonus)})`,
+          `🔹 Точность операций: ${m.overallAccuracy}% | Ошибок: ${m.totalErrorsAll}`,
+          `🔹 Дневная смена KPI: ${m.shiftComparison.day.kpi}% | Ночная смена KPI: ${m.shiftComparison.night.kpi}%`,
+          `🔹 Посещаемость по табелю: ${m.attendancePct}%`,
+          `🔹 Общий фонд премий команды: ${formatMoney(m.totalEmployeeBonusPool)}`,
+          ``,
+          `📊 ОТДЕЛЫ:`,
+          deptLines,
+          ``,
+          `🏆 ТОП-3 СОТРУДНИКА:`,
+          topEmp
+        ].join('\n');
+
+        copyTextToClipboard(report);
+      }
+
+      // =========================================================================
+      // 6. UI-УТИЛИТЫ (Цвета, Escape, Модалки, Toast)
+      // =========================================================================
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function getKpiBadgeClass(score) {
+        if (score >= state.formulas.bonusTierNormMin) return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+        if (score >= state.formulas.bonusTierMidMin) return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+        return 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+      }
+
+      function getKpiBarClass(score) {
+        if (score >= state.formulas.bonusTierNormMin) return 'bg-emerald-500';
+        if (score >= state.formulas.bonusTierMidMin) return 'bg-amber-500';
+        return 'bg-rose-500';
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const styles = {
+          success: 'bg-slate-900 dark:bg-emerald-600 text-white border-slate-800 dark:border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          info: 'bg-indigo-600 text-white border-indigo-500'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.success}`;
+        el.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span><button class="opacity-75 hover:opacity-100 font-bold px-1">&times;</button>`;
+        el.querySelector('button').addEventListener('click', () => el.remove());
+        container.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+
+      function closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        openModal(title, `
+          <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(message)}</p>
+          <div class="flex justify-end gap-2 mt-6">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Отмена</button>
+            <button type="button" id="confirm-modal-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Подтвердить</button>
+          </div>
+        `);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('confirm-modal-btn').addEventListener('click', () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      // =========================================================================
+      // 7. ГРАФИКИ D3.JS
+      // =========================================================================
+      function renderDepartmentChart(containerId, deptStats) {
+        const container = document.getElementById(containerId);
+        if (!container || typeof d3 === 'undefined') return;
+        container.innerHTML = '';
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const width = container.clientWidth || 320;
+        const height = 250;
+        const margin = { top: 20, right: 38, bottom: 26, left: 112 };
+        const innerW = Math.max(110, width - margin.left - margin.right);
+        const innerH = height - margin.top - margin.bottom;
+
+        const svg = d3.select(container).append('svg').attr('width', width).attr('height', height);
+        const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+        const maxDomain = Math.max(115, state.formulas.maxKpiCap);
+        const x = d3.scaleLinear().domain([0, maxDomain]).range([0, innerW]);
+        const y = d3.scaleBand().domain(deptStats.map(d => d.name)).range([0, innerH]).padding(0.32);
+
+        g.append('g')
+          .call(d3.axisBottom(x).ticks(5).tickSize(innerH).tickFormat(''))
+          .selectAll('line')
+          .attr('stroke', isDark ? '#1e293b' : '#e2e8f0')
+          .attr('stroke-dasharray', '3,3');
+        g.selectAll('.domain').remove();
+
+        g.append('line')
+          .attr('x1', x(100)).attr('x2', x(100))
+          .attr('y1', -6).attr('y2', innerH)
+          .attr('stroke', '#6366f1').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,4');
+
+        g.append('text')
+          .attr('x', x(100)).attr('y', -9).attr('text-anchor', 'middle')
+          .attr('fill', '#6366f1').attr('font-size', '10px').attr('font-weight', '700')
+          .text('Цель 100%');
+
+        g.append('g')
+          .call(d3.axisLeft(y).tickSize(0))
+          .selectAll('text')
+          .attr('fill', isDark ? '#cbd5e1' : '#334155')
+          .attr('font-size', '11px').attr('font-weight', '500').attr('dx', '-6')
+          .text(d => d.length > 14 ? d.slice(0, 13) + '…' : d);
+        g.selectAll('.domain').remove();
+
+        g.append('g')
+          .attr('transform', `translate(0,${innerH})`)
+          .call(d3.axisBottom(x).ticks(5).tickFormat(d => d + '%'))
+          .selectAll('text')
+          .attr('fill', isDark ? '#94a3b8' : '#64748b').attr('font-size', '10px');
+        g.selectAll('.domain').remove();
+
+        g.selectAll('.bar')
+          .data(deptStats).enter().append('rect')
+          .attr('y', d => y(d.name)).attr('height', y.bandwidth()).attr('x', 0).attr('rx', 6)
+          .attr('fill', d => d.kpi >= state.formulas.bonusTierNormMin ? '#10b981' : d.kpi >= state.formulas.bonusTierMidMin ? '#f59e0b' : '#f43f5e')
+          .attr('width', 0).transition().duration(500)
+          .attr('width', d => Math.max(4, x(d.kpi)));
+
+        g.selectAll('.val')
+          .data(deptStats).enter().append('text')
+          .attr('y', d => y(d.name) + y.bandwidth() / 2 + 4)
+          .attr('x', d => x(d.kpi) + 6)
+          .attr('fill', isDark ? '#f8fafc' : '#0f172a')
+          .attr('font-size', '11px').attr('font-weight', '700')
+          .text(d => d.kpi + '%');
+      }
+
+      function renderTrendChart(containerId, historyData) {
+        const container = document.getElementById(containerId);
+        if (!container || typeof d3 === 'undefined') return;
+        container.innerHTML = '';
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const width = container.clientWidth || 320;
+        const height = 250;
+        const margin = { top: 20, right: 20, bottom: 28, left: 38 };
+        const innerW = Math.max(110, width - margin.left - margin.right);
+        const innerH = height - margin.top - margin.bottom;
+
+        const svg = d3.select(container).append('svg').attr('width', width).attr('height', height);
+        const defs = svg.append('defs');
+        const grad = defs.append('linearGradient').attr('id', 'trendGrad').attr('x1', '0%').attr('y1', '0%').attr('x2', '0%').attr('y2', '100%');
+        grad.append('stop').attr('offset', '0%').attr('stop-color', '#6366f1').attr('stop-opacity', 0.35);
+        grad.append('stop').attr('offset', '100%').attr('stop-color', '#6366f1').attr('stop-opacity', 0.02);
+
+        const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+        const x = d3.scalePoint().domain(historyData.map(d => d.date)).range([0, innerW]).padding(0.2);
+        const minVal = Math.min(75, d3.min(historyData, d => d.kpi) - 6);
+        const maxVal = Math.max(108, d3.max(historyData, d => d.kpi) + 6);
+        const y = d3.scaleLinear().domain([minVal, maxVal]).range([innerH, 0]);
+
+        g.append('g')
+          .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(''))
+          .selectAll('line').attr('stroke', isDark ? '#1e293b' : '#e2e8f0').attr('stroke-dasharray', '3,3');
+        g.selectAll('.domain').remove();
+
+        g.append('g').attr('transform', `translate(0,${innerH})`)
+          .call(d3.axisBottom(x).tickSize(0))
+          .selectAll('text').attr('fill', isDark ? '#94a3b8' : '#64748b').attr('font-size', '10px').attr('dy', '12');
+
+        g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d => d + '%').tickSize(0))
+          .selectAll('text').attr('fill', isDark ? '#94a3b8' : '#64748b').attr('font-size', '10px').attr('dx', '-4');
+        g.selectAll('.domain').remove();
+
+        const area = d3.area().x(d => x(d.date)).y0(innerH).y1(d => y(d.kpi)).curve(d3.curveMonotoneX);
+        g.append('path').datum(historyData).attr('fill', 'url(#trendGrad)').attr('d', area);
+
+        const line = d3.line().x(d => x(d.date)).y(d => y(d.kpi)).curve(d3.curveMonotoneX);
+        g.append('path').datum(historyData).attr('fill', 'none').attr('stroke', '#6366f1').attr('stroke-width', 2.8).attr('d', line);
+
+        const pts = g.selectAll('.pt').data(historyData).enter().append('g');
+        pts.append('circle').attr('cx', d => x(d.date)).attr('cy', d => y(d.kpi)).attr('r', 4.5)
+          .attr('fill', isDark ? '#0f172a' : '#ffffff').attr('stroke', '#6366f1').attr('stroke-width', 2.5);
+        pts.append('text').attr('x', d => x(d.date)).attr('y', d => y(d.kpi) - 10).attr('text-anchor', 'middle')
+          .attr('fill', isDark ? '#e2e8f0' : '#1e293b').attr('font-size', '10px').attr('font-weight', '700')
+          .text(d => d.kpi + '%');
+      }
+
+      // =========================================================================
+      // 8. РЕНДЕРИНГ ВСЕХ 7 РАЗДЕЛОВ
+      // =========================================================================
+      function renderApp() {
+        const m = computeAllMetrics();
+        updateNavUI();
+
+        const meta = PAGE_META[state.activeView] || PAGE_META.dashboard;
+        document.getElementById('page-title').textContent = meta.title;
+        document.getElementById('page-subtitle').textContent = meta.subtitle;
+
+        const main = document.getElementById('main-content');
+        if (state.activeView === 'dashboard') {
+          main.innerHTML = renderDashboardView(m);
+          requestAnimationFrame(() => {
+            renderDepartmentChart('chart-departments', m.departmentStats);
+            renderTrendChart('chart-trend', state.history);
+          });
+        } else if (state.activeView === 'manager') {
+          main.innerHTML = renderManagerView(m);
+        } else if (state.activeView === 'tasks') {
+          main.innerHTML = renderTasksView();
+        } else if (state.activeView === 'shifts') {
+          main.innerHTML = renderShiftsView(m);
+        } else if (state.activeView === 'departments') {
+          main.innerHTML = renderDepartmentsView(m);
+        } else if (state.activeView === 'employees') {
+          main.innerHTML = renderEmployeesView(m);
+        } else if (state.activeView === 'formulas') {
+          main.innerHTML = renderFormulasView(m);
+        }
+
+        attachViewEvents(m);
+      }
+
+      function updateNavUI() {
+        const badge = document.getElementById('sidebar-tasks-badge');
+        if (badge) badge.textContent = state.tasks.filter(t => t.status !== 'done').length;
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === state.activeView;
+          btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            active
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+          }`;
+        });
+
+        document.querySelectorAll('.mobile-nav-btn[data-nav]').forEach(btn => {
+          const active = btn.dataset.nav === state.activeView;
+          btn.className = `mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors ${
+            active ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/50 font-semibold' : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+
+        const moreActive = ['manager', 'departments', 'formulas'].includes(state.activeView);
+        const moreBtn = document.getElementById('btn-mobile-more');
+        if (moreBtn) {
+          moreBtn.className = `mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-medium transition-colors ${
+            moreActive ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/50 font-semibold' : 'text-slate-500 dark:text-slate-400'
+          }`;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 1: СВОДКА И АНАЛИТИКА
+      // -----------------------------------------------------------------------
+      function renderDashboardView(m) {
+        const attentionTasks = state.tasks.filter(t => t.status === 'overdue' || (t.status === 'in_progress' && t.priority === 'high'));
+
+        return `
+          <!-- Ключевые показатели -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Общий KPI склада</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getKpiBadgeClass(m.overallWarehouseKPI)}">План ${m.overallPlanPct}%</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-slate-900 dark:text-white">${m.overallWarehouseKPI}%</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">SLA ${m.overallSLA}%</span>
+              </div>
+              <div class="mt-3 w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${getKpiBarClass(m.overallWarehouseKPI)}" style="width:${Math.min(100, m.overallWarehouseKPI)}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl p-5 shadow-md shadow-indigo-500/15 cursor-pointer hover:from-indigo-500 hover:to-indigo-600 transition-all" data-goto="manager">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Мой KPI (Начальник)</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 text-white">${formatMoney(m.managerBonus.netBonus)}</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold">${m.managerOverallKPI}%</span>
+                <span class="text-xs text-indigo-100">${escapeHtml(m.managerBonus.tierLabel)}</span>
+              </div>
+              <div class="mt-3 w-full h-2 rounded-full bg-white/20 overflow-hidden">
+                <div class="h-full rounded-full bg-white" style="width:${Math.min(100, m.managerOverallKPI)}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors" data-goto="employees">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Фонд премий команды</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">${m.employeeStats.length} чел.</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${formatMoney(m.totalEmployeeBonusPool)}</span>
+              </div>
+              <p class="mt-2.5 text-xs text-slate-500 dark:text-slate-400">Точность склада: <strong class="text-slate-700 dark:text-slate-200">${m.overallAccuracy}%</strong> (ошибок: ${m.totalErrorsAll})</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors" data-goto="shifts">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Смены: День / Ночь</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${m.totalAbsentDays > 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'}">Табель ${m.attendancePct}%</span>
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Дневная</span>
+                  <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${m.shiftComparison.day.kpi}%</div>
+                </div>
+                <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
+                <div class="text-right">
+                  <span class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">Ночная</span>
+                  <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${m.shiftComparison.night.kpi}%</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Графики -->
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white">KPI по отделам склада</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Рассчитано по вашим текущим формулам</p>
+                </div>
+                <button data-goto="departments" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Все отделы</button>
+              </div>
+              <div id="chart-departments" class="w-full min-h-[250px]"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white">Динамика KPI за 7 дней</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Сводный индекс эффективности склада</p>
+                </div>
+                <button id="btn-dash-shift" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ Итоги смены</button>
+              </div>
+              <div id="chart-trend" class="w-full min-h-[250px]"></div>
+            </div>
+          </section>
+
+          <!-- Лидеры и Требуют внимания -->
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Лидеры по KPI и премиям</h3>
+                <button data-goto="employees" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ведомость &rarr;</button>
+              </div>
+              <div class="space-y-2.5">
+                ${m.employeeStats.slice(0, 5).map((e, idx) => `
+                  <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${idx === 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">
+                      #${idx + 1}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(e.name)}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(e.deptName)} • Премия: <strong class="text-emerald-600 dark:text-emerald-400">${formatMoney(e.bonus.netBonus)}</strong></p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${getKpiBadgeClass(e.kpi)}">${e.kpi}%</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Зона контроля начальника</h3>
+                <button data-goto="tasks" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Все задачи</button>
+              </div>
+              <div class="space-y-3 flex-1">
+                ${attentionTasks.length === 0 ? `
+                  <div class="py-8 text-center">
+                    <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Отклонений и просрочек нет</p>
+                    <p class="text-xs text-slate-500 mt-1">Все приоритетные операции идут по плану.</p>
+                  </div>
+                ` : attentionTasks.map(t => {
+                  const emp = state.employees.find(e => e.id === t.empId);
+                  const st = STATUS_LABELS[t.status] || STATUS_LABELS.todo;
+                  return `
+                    <div class="p-3.5 rounded-xl border ${t.status === 'overdue' ? 'border-rose-200 bg-rose-50/50 dark:border-rose-900/60 dark:bg-rose-950/20' : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/40'}">
+                      <div class="flex items-start justify-between gap-2">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(t.title)}</p>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${st.cls}">${st.label}</span>
+                      </div>
+                      <div class="mt-1.5 flex flex-wrap justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span>${escapeHtml(emp ? emp.name : '—')} (${t.shift === 'night' ? 'Ночь' : 'День'})</span>
+                        <span class="font-semibold text-slate-700 dark:text-slate-200">${t.actualQty}/${t.planQty} ${escapeHtml(t.unit)} • Ошибок: ${t.errors}</span>
+                      </div>
+                      <div class="mt-2.5 flex justify-end">
+                        <button data-complete-task="${t.id}" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Обновить факт</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <button id="btn-dash-export-excel" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors">
+                  Выгрузить в Excel (CSV)
+                </button>
+                <button id="btn-dash-copy-report" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+                  Скопировать отчёт
+                </button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 2: МОИ KPI И ПРЕМИЯ НАЧАЛЬНИКА СКЛАДА
+      // -----------------------------------------------------------------------
+      function renderManagerView(m) {
+        return `
+          <section class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 rounded-2xl p-6 text-white shadow-lg">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">Личная карта эффективности</span>
+                <div class="flex flex-wrap items-baseline gap-4">
+                  <h3 class="text-3xl font-extrabold">Мой KPI: ${m.managerOverallKPI}%</h3>
+                  <span class="px-3 py-1 rounded-xl bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-sm font-bold">
+                    Премия: ${formatMoney(m.managerBonus.netBonus)} (${m.managerBonus.multiplierPct}%)
+                  </span>
+                </div>
+                <p class="text-sm text-indigo-100 mt-2 max-w-2xl">
+                  Сумма весов ваших показателей: ${m.managerTotalWeight}%. Операционные показатели и табель смен обновляются автоматически, а управленческие вы регулируете сами.
+                </p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                <div class="bg-white/10 rounded-xl px-3.5 py-2 border border-white/15">
+                  <label class="block text-[10px] uppercase tracking-wider text-indigo-200">Моя базовая премия (${escapeHtml(state.formulas.currency)})</label>
+                  <input id="input-manager-base-bonus" type="number" min="0" step="50" value="${state.managerProfile.baseBonus}"
+                    class="w-28 bg-transparent text-white font-bold text-base focus:outline-none border-b border-white/30 focus:border-white" />
+                </div>
+                <button id="btn-add-manager-kpi" class="px-4 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold shadow-sm transition-colors">
+                  + Добавить KPI
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${m.managerKPIsComputed.map(k => {
+              const isAuto = k.mode !== 'manual';
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(k.category)}</span>
+                          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${isAuto ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">${isAuto ? 'Авто' : 'Ручной'}</span>
+                          <span class="text-xs font-semibold text-slate-500">Вес ${k.weight}%</span>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(k.name)}</h4>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold shrink-0 ${getKpiBadgeClass(k.achievement)}">${k.achievement}%</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(k.description || '')}</p>
+                  </div>
+
+                  <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span>Факт: <strong>${k.computedCurrent} ${escapeHtml(k.unit)}</strong></span>
+                      <span class="text-slate-500">Цель: ${k.target} ${escapeHtml(k.unit)}</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-3">
+                      <div class="h-full rounded-full ${getKpiBarClass(k.achievement)}" style="width:${Math.min(100, k.achievement)}%"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                      ${!isAuto ? `
+                        <input type="range" min="0" max="${Math.max(100, k.target)}" value="${k.computedCurrent}" data-mkpi-slider="${k.id}" class="w-full accent-indigo-600 cursor-pointer" />
+                      ` : `<span class="text-[11px] text-slate-400">Синхронизировано со складом</span>`}
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button data-edit-mkpi="${k.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Изменить</button>
+                        ${!isAuto ? `<button data-delete-mkpi="${k.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Удалить">&times;</button>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 3: ЗАДАЧИ И ОПЕРАЦИИ
+      // -----------------------------------------------------------------------
+      function renderTasksView() {
+        const filtered = state.tasks.filter(t => {
+          if (state.filters.taskDept !== 'all' && t.deptId !== state.filters.taskDept) return false;
+          if (state.filters.taskStatus !== 'all' && t.status !== state.filters.taskStatus) return false;
+          if (state.filters.taskShift !== 'all' && (t.shift || 'day') !== state.filters.taskShift) return false;
+          if (state.filters.taskSearch.trim()) {
+            const q = state.filters.taskSearch.trim().toLowerCase();
+            const emp = state.employees.find(e => e.id === t.empId);
+            if (!`${t.title} ${t.note || ''} ${emp ? emp.name : ''}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+
+        return `
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input id="filter-task-search" type="text" value="${escapeHtml(state.filters.taskSearch)}" placeholder="Поиск задачи или ФИО..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+
+              <select id="filter-task-dept" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                <option value="all">Все отделы</option>
+                ${state.departments.map(d => `<option value="${d.id}" ${state.filters.taskDept === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+              </select>
+
+              <select id="filter-task-shift" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                <option value="all">Все смены</option>
+                <option value="day" ${state.filters.taskShift === 'day' ? 'selected' : ''}>Дневная смена</option>
+                <option value="night" ${state.filters.taskShift === 'night' ? 'selected' : ''}>Ночная смена</option>
+              </select>
+
+              <select id="filter-task-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                <option value="all">Все статусы</option>
+                <option value="todo" ${state.filters.taskStatus === 'todo' ? 'selected' : ''}>К выполнению</option>
+                <option value="in_progress" ${state.filters.taskStatus === 'in_progress' ? 'selected' : ''}>В работе</option>
+                <option value="done" ${state.filters.taskStatus === 'done' ? 'selected' : ''}>Выполнена</option>
+                <option value="overdue" ${state.filters.taskStatus === 'overdue' ? 'selected' : ''}>Просрочена</option>
+              </select>
+
+              <div class="flex gap-2">
+                <button id="btn-tasks-add-new" class="flex-1 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Задача</button>
+                <button id="btn-tasks-export" class="px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold" title="Экспорт задач в Excel">CSV</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+                <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Нет задач по выбранным фильтрам</p>
+              </div>
+            ` : filtered.map(t => {
+              const dept = state.departments.find(d => d.id === t.deptId);
+              const emp = state.employees.find(e => e.id === t.empId);
+              const st = STATUS_LABELS[t.status] || STATUS_LABELS.todo;
+              const pr = PRIORITY_LABELS[t.priority] || PRIORITY_LABELS.medium;
+              const kpi = calculateTaskKPI(t);
+              const pct = Math.min(100, Math.round(((t.actualQty || 0) / Math.max(1, t.planQty)) * 100));
+
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${pr.cls}">${pr.label}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${t.shift === 'night' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">${t.shift === 'night' ? 'Ночная смена' : 'Дневная смена'}</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(dept ? dept.name : '')} • ${escapeHtml(t.dueDate)}</span>
+                      </div>
+                      <h4 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(t.title)}</h4>
+                      ${t.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(t.note)}</p>` : ''}
+                    </div>
+                    <div class="shrink-0">
+                      ${kpi !== null ? `
+                        <div class="text-right px-3 py-1.5 rounded-xl ${getKpiBadgeClass(kpi)}">
+                          <div class="text-[10px] uppercase font-semibold opacity-80">KPI задачи</div>
+                          <div class="text-sm font-extrabold">${kpi}%</div>
+                        </div>
+                      ` : `<div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-500">В ожидании</div>`}
+                    </div>
+                  </div>
+
+                  <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex-1 max-w-md">
+                      <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-600 dark:text-slate-300">Исполнитель: <strong>${escapeHtml(emp ? emp.name : '—')}</strong></span>
+                        <span class="font-semibold">${t.actualQty}/${t.planQty} ${escapeHtml(t.unit)} • Ошибок: <span class="${t.errors > 0 ? 'text-rose-600' : 'text-emerald-600'}">${t.errors}</span></span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full ${t.status === 'overdue' ? 'bg-rose-500' : 'bg-indigo-500'}" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button data-complete-task="${t.id}" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Внести факт</button>
+                      <button data-delete-task="${t.id}" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600 transition-colors" title="Удалить">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 4: УЧЁТ СМЕН И ГРАФИК РАБОТЫ (NEW)
+      // -----------------------------------------------------------------------
+      function renderShiftsView(m) {
+        const filteredEmps = m.employeeStats.filter(e => state.filters.shiftDept === 'all' || e.deptId === state.filters.shiftDept);
+        const sc = m.shiftComparison;
+
+        return `
+          <!-- Сравнение Дневной и Ночной смен -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-900/50 shadow-sm">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">Д</div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Дневная смена (08:00–20:00)</h3>
+                    <p class="text-xs text-slate-500">Задач в смене: ${sc.day.count}</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-xl text-sm font-extrabold ${getKpiBadgeClass(sc.day.kpi)}">KPI ${sc.day.kpi}%</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                  <div class="text-[11px] text-slate-500">План/Факт</div>
+                  <div class="text-sm font-bold mt-0.5">${sc.day.perf}%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                  <div class="text-[11px] text-slate-500">Точность</div>
+                  <div class="text-sm font-bold mt-0.5">${sc.day.acc}%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                  <div class="text-[11px] text-slate-500">Ошибки</div>
+                  <div class="text-sm font-bold ${sc.day.errors > 0 ? 'text-rose-600' : 'text-emerald-600'} mt-0.5">${sc.day.errors}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-indigo-200/80 dark:border-indigo-900/50 shadow-sm">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">Н</div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Ночная смена (20:00–08:00)</h3>
+                    <p class="text-xs text-slate-500">Задач в смене: ${sc.night.count}</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-xl text-sm font-extrabold ${getKpiBadgeClass(sc.night.kpi)}">KPI ${sc.night.kpi}%</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                  <div class="text-[11px] text-slate-500">План/Факт</div>
+                  <div class="text-sm font-bold mt-0.5">${sc.night.perf}%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                  <div class="text-[11px] text-slate-500">Точность</div>
+                  <div class="text-sm font-bold mt-0.5">${sc.night.acc}%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                  <div class="text-[11px] text-slate-500">Ошибки</div>
+                  <div class="text-sm font-bold ${sc.night.errors > 0 ? 'text-rose-600' : 'text-emerald-600'} mt-0.5">${sc.night.errors}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Интерактивный табель и график смен -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Интерактивный график смен (Неделя 14–20 Декабря)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Нажмите на ячейку дня, чтобы переключить статус: День → Ночь → Выходной → Больничный → Прогул</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-shift-dept" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none">
+                  <option value="all">Все отделы</option>
+                  ${state.departments.map(d => `<option value="${d.id}" ${state.filters.shiftDept === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+                </select>
+                <button id="btn-export-schedule" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                  Табель в Excel (CSV)
+                </button>
+              </div>
+            </div>
+
+            <!-- Легенда статусов -->
+            <div class="px-4 sm:px-5 py-2.5 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-[11px]">
+              ${Object.entries(SHIFT_TYPES).map(([, info]) => `
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md border flex items-center justify-center font-bold ${info.cls}">${info.code}</span>
+                  <span class="text-slate-600 dark:text-slate-300">${info.label}</span>
+                </span>
+              `).join('')}
+            </div>
+
+            <!-- Таблица графика -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-3 px-4 font-semibold">Сотрудник</th>
+                    ${WEEK_DAYS.map(d => `
+                      <th class="py-3 px-2 text-center font-semibold">
+                        <div>${d.label}</div>
+                        <div class="text-[10px] font-normal opacity-75">${d.date}</div>
+                      </th>
+                    `).join('')}
+                    <th class="py-3 px-3 text-center font-semibold">Сверхур. (ч)</th>
+                    <th class="py-3 px-4 text-right font-semibold">Итого ч.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                  ${filteredEmps.map(emp => `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(emp.name)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(emp.deptCode)} • ${escapeHtml(emp.role)}</div>
+                      </td>
+                      ${WEEK_DAYS.map(d => {
+                        const codeKey = (emp.schedule || {})[d.key] || 'off';
+                        const info = SHIFT_TYPES[codeKey] || SHIFT_TYPES.off;
+                        return `
+                          <td class="py-2 px-1.5 text-center">
+                            <button data-toggle-shift="${emp.id}|${d.key}" title="${info.label} (нажмите для смены)"
+                              class="w-10 h-10 rounded-xl border font-extrabold text-xs transition-transform active:scale-95 ${info.cls}">
+                              ${info.code}
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                      <td class="py-2 px-3 text-center">
+                        <input type="number" min="0" max="40" value="${emp.overtimeHours || 0}" data-overtime-emp="${emp.id}"
+                          class="w-14 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" />
+                      </td>
+                      <td class="py-3 px-4 text-right font-bold text-slate-800 dark:text-slate-200">${emp.totalHours} ч</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 5: ОТДЕЛЫ СКЛАДА
+      // -----------------------------------------------------------------------
+      function renderDepartmentsView(m) {
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-600 dark:text-slate-400">Активных участков: <strong>${m.departmentStats.length}</strong></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-export-depts" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Excel (CSV)</button>
+              <button id="btn-dept-shift-log" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">+ Итоги смены</button>
+              <button id="btn-add-dept" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold">+ Новый отдел</button>
+            </div>
+          </div>
+
+          <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${m.departmentStats.map(d => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-xs text-white shrink-0" style="background-color:${d.color || '#6366f1'}">${escapeHtml(d.code)}</div>
+                      <div class="min-w-0">
+                        <h4 class="text-base font-bold text-slate-900 dark:text-white truncate">${escapeHtml(d.name)}</h4>
+                        <p class="text-xs text-slate-500">Людей: ${d.staffCount} • План: ${d.dailyTarget} ${escapeHtml(d.unit)}</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold shrink-0 ${getKpiBadgeClass(d.kpi)}">${d.kpi}%</span>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2 mt-4">
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                      <div class="text-[11px] text-slate-500">Выработка</div>
+                      <div class="text-sm font-bold mt-0.5">${d.completionPct}%</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                      <div class="text-[11px] text-slate-500">Точность</div>
+                      <div class="text-sm font-bold mt-0.5">${d.accuracyPct}%</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-center">
+                      <div class="text-[11px] text-slate-500">Ошибки</div>
+                      <div class="text-sm font-bold ${d.errorSum > 0 ? 'text-rose-600' : 'text-emerald-600'} mt-0.5">${d.errorSum}</div>
+                    </div>
+                  </div>
+
+                  <div class="mt-4">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="text-slate-500">Факт / План</span>
+                      <span class="font-semibold">${d.actualSum} / ${d.planSum} ${escapeHtml(d.unit)}</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full ${getKpiBarClass(d.completionPct)}" style="width:${Math.min(100, d.completionPct)}%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                  <span class="text-slate-500">Фонд премий: <strong class="text-emerald-600 dark:text-emerald-400">${formatMoney(d.deptBonusPool)}</strong></span>
+                  <button data-edit-dept="${d.id}" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Настроить</button>
+                </div>
+              </div>
+            `).join('')}
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 6: СОТРУДНИКИ И ВЕДОМОСТЬ ПРЕМИЙ ОТ KPI (NEW)
+      // -----------------------------------------------------------------------
+      function renderEmployeesView(m) {
+        const filtered = m.employeeStats.filter(e => {
+          if (state.filters.empDept !== 'all' && e.deptId !== state.filters.empDept) return false;
+          if (state.filters.empSearch.trim()) {
+            const q = state.filters.empSearch.trim().toLowerCase();
+            if (!`${e.name} ${e.role} ${e.deptName}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+
+        const avgKpi = filtered.length ? Math.round(filtered.reduce((s, e) => s + e.kpi, 0) / filtered.length) : 0;
+        const filteredBonusSum = filtered.reduce((s, e) => s + e.bonus.netBonus, 0);
+
+        return `
+          <!-- Сводка по премиям -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500">Общий фонд премий (выборка)</span>
+              <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${formatMoney(filteredBonusSum)}</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500">Средний KPI сотрудников</span>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${avgKpi}%</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold text-slate-500">Шкала премирования</span>
+                <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  ≥${state.formulas.bonusTierHighMin}% → <strong>${state.formulas.bonusTierHighMult}%</strong> | ≥${state.formulas.bonusTierNormMin}% → <strong>${state.formulas.bonusTierNormMult}%</strong>
+                </div>
+              </div>
+              <button data-goto="formulas" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">Формулы</button>
+            </div>
+          </section>
+
+          <!-- Фильтры и действия -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="filter-emp-search" type="text" value="${escapeHtml(state.filters.empSearch)}" placeholder="Поиск по имени или должности..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="filter-emp-dept" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                <option value="all">Все отделы</option>
+                ${state.departments.map(d => `<option value="${d.id}" ${state.filters.empDept === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+              </select>
+              <button id="btn-export-emp-csv" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">
+                Ведомость в Excel (CSV)
+              </button>
+              <button id="btn-add-emp" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+                + Сотрудник
+              </button>
+            </div>
+          </section>
+
+          <!-- Карточки сотрудников с детализацией премии -->
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${filtered.map(emp => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-sm shrink-0">
+                      ${escapeHtml(emp.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase())}
+                    </div>
+                    <div class="min-w-0">
+                      <h4 class="text-base font-bold text-slate-900 dark:text-white truncate">${escapeHtml(emp.name)}</h4>
+                      <p class="text-xs text-slate-500 truncate">${escapeHtml(emp.role)} • ${escapeHtml(emp.deptName)}</p>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-xl text-sm font-extrabold shrink-0 ${getKpiBadgeClass(emp.kpi)}">KPI ${emp.kpi}%</span>
+                </div>
+
+                <!-- Метрики работы -->
+                <div class="grid grid-cols-3 gap-2 mt-4">
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div class="text-[11px] text-slate-500">Выработка</div>
+                    <div class="text-sm font-bold mt-0.5">${emp.performancePct}%</div>
+                    <div class="text-[10px] text-slate-400">${emp.totalActual}/${emp.totalPlan}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div class="text-[11px] text-slate-500">Точность</div>
+                    <div class="text-sm font-bold mt-0.5">${emp.accuracyPct}%</div>
+                    <div class="text-[10px] ${emp.totalErrors > 0 ? 'text-rose-500' : 'text-emerald-500'}">Ошибок: ${emp.totalErrors}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div class="text-[11px] text-slate-500">Дисциплина</div>
+                    <div class="text-sm font-bold mt-0.5">${emp.adjustedDiscipline}%</div>
+                    <div class="text-[10px] text-slate-400">${emp.totalHours} ч/нед</div>
+                  </div>
+                </div>
+
+                <!-- Детализация расчёта премии -->
+                <div class="mt-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Премия к выплате (${escapeHtml(emp.bonus.tierLabel)})</span>
+                      <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                        База ${formatMoney(emp.baseBonus)} × ${emp.bonus.multiplierPct}%
+                        ${emp.bonus.overtimePay > 0 ? ` + сверхур. ${formatMoney(emp.bonus.overtimePay)}` : ''}
+                        ${emp.bonus.deductions > 0 ? ` − штрафы ${formatMoney(emp.bonus.deductions)}` : ''}
+                      </div>
+                    </div>
+                    <div class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">${formatMoney(emp.bonus.netBonus)}</div>
+                  </div>
+                </div>
+
+                <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <button data-assign-task-emp="${emp.id}" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">+ Назначить задачу</button>
+                  <div class="flex items-center gap-2">
+                    <button data-edit-emp="${emp.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Настроить</button>
+                    <button data-delete-emp="${emp.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Удалить">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // РАЗДЕЛ 7: НАСТРОЙКА ФОРМУЛ РАСЧЁТА KPI, ПРЕМИЙ И ЭКСПОРТ (NEW)
+      // -----------------------------------------------------------------------
+      function renderFormulasView() {
+        const f = state.formulas;
+        const sim = state.simulator;
+        const empSum = Number(f.empWeightPerf) + Number(f.empWeightAcc) + Number(f.empWeightDisc);
+        const deptSum = Number(f.deptWeightPerf) + Number(f.deptWeightAcc) + Number(f.deptWeightSla);
+
+        // Расчёт симулятора в реальном времени
+        const simPerf = clamp((sim.actual / Math.max(1, sim.plan)) * 100, 0, f.maxKpiCap);
+        const simAcc = sim.actual > 0 ? clamp(((sim.actual - sim.errors) / sim.actual) * 100, 0, 100) : 100;
+        const wSum = Math.max(1, empSum);
+        const simKpi = clamp(Math.round(simPerf * (f.empWeightPerf / wSum) + simAcc * (f.empWeightAcc / wSum) + sim.discipline * (f.empWeightDisc / wSum)), 0, f.maxKpiCap);
+        const simBonus = calculateBonusFromKPI(simKpi, sim.baseBonus, sim.errors, 0, sim.overtimeHours);
+
+        return `
+          <!-- Центр экспорта в Excel и Бэкапа -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Экспорт таблиц в Excel (CSV) и резервные копии</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Файлы формируются в кодировке UTF-8 с поддержкой кириллицы — открываются сразу в Microsoft Excel и Google Таблицах.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-backup-json" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Скачать бэкап JSON</button>
+                <button id="btn-restore-json" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">Загрузить JSON</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <button id="exp-emp-btn" class="flex items-center gap-3 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/20 hover:bg-emerald-100/70 transition-colors text-left">
+                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">XLS</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">Сотрудники и премии</div>
+                  <div class="text-[11px] text-slate-500">KPI, часы, штрафы, к выплате</div>
+                </div>
+              </button>
+
+              <button id="exp-tasks-btn" class="flex items-center gap-3 p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/20 hover:bg-indigo-100/70 transition-colors text-left">
+                <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">XLS</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">Журнал задач</div>
+                  <div class="text-[11px] text-slate-500">План/Факт, смены, брак</div>
+                </div>
+              </button>
+
+              <button id="exp-depts-btn" class="flex items-center gap-3 p-3.5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20 hover:bg-amber-100/70 transition-colors text-left">
+                <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xs shrink-0">XLS</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">Сводка по отделам</div>
+                  <div class="text-[11px] text-slate-500">Выработка, SLA, фонды</div>
+                </div>
+              </button>
+
+              <button id="exp-sched-btn" class="flex items-center gap-3 p-3.5 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-sky-950/20 hover:bg-sky-100/70 transition-colors text-left">
+                <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-xs shrink-0">XLS</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">Табель и смены</div>
+                  <div class="text-[11px] text-slate-500">График недели и переработки</div>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Форма настройки формул + Живой симулятор -->
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="form-formulas" class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Конструктор формул KPI и премирования</h3>
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-semibold text-slate-500">Валюта:</label>
+                  <select name="currency" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+                    <option value="€" ${f.currency === '€' ? 'selected' : ''}>€ (Евро)</option>
+                    <option value="₽" ${f.currency === '₽' ? 'selected' : ''}>₽ (Рубль)</option>
+                    <option value="$" ${f.currency === '$' ? 'selected' : ''}>$ (Доллар)</option>
+                    <option value="₸" ${f.currency === '₸' ? 'selected' : ''}>₸ (Тенге)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Блок 1: Веса KPI сотрудника -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">1. Формула KPI сотрудника</h4>
+                  <span class="text-xs font-semibold ${empSum === 100 ? 'text-emerald-600' : 'text-amber-600'}">Сумма весов: ${empSum}%</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Вес выработки (%)</label>
+                    <input name="empWeightPerf" type="number" min="0" max="100" value="${f.empWeightPerf}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Вес точности (%)</label>
+                    <input name="empWeightAcc" type="number" min="0" max="100" value="${f.empWeightAcc}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Вес дисциплины (%)</label>
+                    <input name="empWeightDisc" type="number" min="0" max="100" value="${f.empWeightDisc}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Блок 2: Веса KPI отдела и штрафы задач -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">2. Формула KPI отдела и штрафы в задачах</h4>
+                  <span class="text-xs font-semibold ${deptSum === 100 ? 'text-emerald-600' : 'text-amber-600'}">Сумма отделов: ${deptSum}%</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Отдел: Выработка (%)</label>
+                    <input name="deptWeightPerf" type="number" min="0" max="100" value="${f.deptWeightPerf}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Отдел: Точность (%)</label>
+                    <input name="deptWeightAcc" type="number" min="0" max="100" value="${f.deptWeightAcc}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Отдел: Сроки SLA (%)</label>
+                    <input name="deptWeightSla" type="number" min="0" max="100" value="${f.deptWeightSla}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Штраф за 1 ошибку (-KPI)</label>
+                    <input name="taskErrorPenalty" type="number" min="0" max="30" step="0.5" value="${f.taskErrorPenalty}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Штраф просрочки (-KPI)</label>
+                    <input name="taskOverduePenalty" type="number" min="0" max="50" value="${f.taskOverduePenalty}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Потолок KPI (%)</label>
+                    <input name="maxKpiCap" type="number" min="100" max="200" value="${f.maxKpiCap}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Блок 3: Шкала премирования -->
+              <div>
+                <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">3. Шкала расчёта премий от KPI</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Базовая зона: KPI от (%)</label>
+                    <input name="bonusTierMidMin" type="number" min="1" max="100" value="${f.bonusTierMidMin}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Выплата базы (%)</label>
+                    <input name="bonusTierMidMult" type="number" min="0" max="200" value="${f.bonusTierMidMult}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Целевая зона: KPI от (%)</label>
+                    <input name="bonusTierNormMin" type="number" min="1" max="120" value="${f.bonusTierNormMin}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Выплата цели (%)</label>
+                    <input name="bonusTierNormMult" type="number" min="0" max="200" value="${f.bonusTierNormMult}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Премиум: KPI от (%)</label>
+                    <input name="bonusTierHighMin" type="number" min="1" max="150" value="${f.bonusTierHighMin}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Выплата премиум (%)</label>
+                    <input name="bonusTierHighMult" type="number" min="0" max="300" value="${f.bonusTierHighMult}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Вычет за 1 ошибку (${escapeHtml(f.currency)})</label>
+                    <input name="bonusErrorDeduction" type="number" min="0" value="${f.bonusErrorDeduction}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Вычет за 1 прогул (${escapeHtml(f.currency)})</label>
+                    <input name="bonusAbsentDeduction" type="number" min="0" value="${f.bonusAbsentDeduction}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">Доплата переработки (${escapeHtml(f.currency)}/ч)</label>
+                    <input name="overtimeHourRate" type="number" min="0" value="${f.overtimeHourRate}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" id="btn-reset-formulas" class="text-xs font-semibold text-slate-500 hover:text-rose-600">Вернуть стандартные формулы</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+                  Применить и пересчитать склад
+                </button>
+              </div>
+            </form>
+
+            <!-- Живой симулятор формулы -->
+            <div class="bg-gradient-to-b from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold mb-2">Калькулятор-симулятор</span>
+                <h3 class="text-base font-bold">Проверка ваших формул</h3>
+                <p class="text-xs text-indigo-200 mt-1">Подставьте тестовые цифры сотрудника, чтобы проверить расчёт KPI и премии.</p>
+
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                  <div>
+                    <label class="block text-[11px] text-indigo-200 mb-1">План</label>
+                    <input id="sim-plan" type="number" min="1" value="${sim.plan}" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-indigo-200 mb-1">Факт</label>
+                    <input id="sim-actual" type="number" min="0" value="${sim.actual}" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-indigo-200 mb-1">Ошибок</label>
+                    <input id="sim-errors" type="number" min="0" value="${sim.errors}" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-indigo-200 mb-1">Дисциплина (%)</label>
+                    <input id="sim-disc" type="number" min="0" max="100" value="${sim.discipline}" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-indigo-200 mb-1">База премии (${escapeHtml(f.currency)})</label>
+                    <input id="sim-bonus" type="number" min="0" value="${sim.baseBonus}" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-indigo-200 mb-1">Переработка (ч)</label>
+                    <input id="sim-ot" type="number" min="0" value="${sim.overtimeHours}" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 p-4 rounded-xl bg-white/10 border border-white/15 space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs text-indigo-200">Расчётный KPI:</span>
+                  <span class="text-2xl font-extrabold text-white">${simKpi}%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-xs text-indigo-200">Зона (${simBonus.multiplierPct}%):</span>
+                  <span class="text-xs font-semibold text-emerald-300">${escapeHtml(simBonus.tierLabel)}</span>
+                </div>
+                <div class="pt-2 border-t border-white/15 flex justify-between items-center">
+                  <span class="text-xs font-semibold text-indigo-100">Итого премия:</span>
+                  <span class="text-xl font-extrabold text-emerald-300">${formatMoney(simBonus.netBonus)}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // =========================================================================
+      // 9. МОДАЛЬНЫЕ ОКНА ВВОДА ДАННЫХ
+      // =========================================================================
+      function openMobileMenuModal() {
+        openModal('Разделы и экспорт', `
+          <div class="space-y-2">
+            <button data-mob-nav="manager" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-sm font-semibold">
+              <span>Мои KPI и премия начальника</span><span>&rarr;</span>
+            </button>
+            <button data-mob-nav="departments" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-sm font-semibold">
+              <span>Отделы склада</span><span>&rarr;</span>
+            </button>
+            <button data-mob-nav="formulas" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-sm font-semibold">
+              <span>Формулы расчёта и экспорт CSV</span><span>&rarr;</span>
+            </button>
+            <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
+              <button id="mob-export-csv" class="p-3 rounded-xl bg-emerald-600 text-white text-xs font-bold">Ведомость в Excel</button>
+              <button id="mob-copy-rep" class="p-3 rounded-xl bg-indigo-600 text-white text-xs font-bold">Скопировать отчёт</button>
+            </div>
+          </div>
+        `);
+        document.querySelectorAll('[data-mob-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeView = btn.dataset.mobNav;
+            saveState();
+            closeModal();
+            renderApp();
+          });
+        });
+        document.getElementById('mob-export-csv').addEventListener('click', () => { closeModal(); exportEmployeesCSV(); });
+        document.getElementById('mob-copy-rep').addEventListener('click', () => { closeModal(); generateAndCopyReport(); });
+      }
+
+      function openNewTaskModal(preEmpId = '') {
+        const today = new Date().toISOString().split('T')[0];
+        const preEmp = state.employees.find(e => e.id === preEmpId);
+        const defDeptId = preEmp ? preEmp.deptId : (state.departments[0]?.id || '');
+
+        openModal('Новая задача на склад', `
+          <form id="form-new-task" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Название операции *</label>
+              <input name="title" required placeholder="Например: Сборка паллет для сети Рими"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Отдел</label>
+                <select name="deptId" id="nt-dept" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  ${state.departments.map(d => `<option value="${d.id}" ${d.id === defDeptId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Исполнитель</label>
+                <select name="empId" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  ${state.employees.map(e => `<option value="${e.id}" ${e.id === preEmpId ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">План *</label>
+                <input name="planQty" type="number" min="1" value="100" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ед. изм.</label>
+                <input name="unit" id="nt-unit" value="${escapeHtml(state.departments.find(d => d.id === defDeptId)?.unit || 'ед.')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Смена</label>
+                <select name="shift" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  <option value="day">Дневная</option>
+                  <option value="night">Ночная</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Приоритет</label>
+                <select name="priority" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  <option value="high">Высокий</option>
+                  <option value="medium" selected>Средний</option>
+                  <option value="low">Низкий</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Срок</label>
+                <input name="dueDate" type="date" value="${today}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Комментарий</label>
+              <textarea name="note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Создать</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('nt-dept').addEventListener('change', (e) => {
+          const d = state.departments.find(x => x.id === e.target.value);
+          if (d) document.getElementById('nt-unit').value = d.unit;
+        });
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('form-new-task').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.tasks.unshift({
+            id: 't-' + Date.now(),
+            title: fd.get('title').toString().trim(),
+            deptId: fd.get('deptId').toString(),
+            empId: fd.get('empId').toString(),
+            shift: fd.get('shift').toString(),
+            planQty: Math.max(1, Number(fd.get('planQty'))),
+            actualQty: 0,
+            unit: fd.get('unit').toString().trim() || 'ед.',
+            errors: 0,
+            priority: fd.get('priority').toString(),
+            status: 'in_progress',
+            dueDate: fd.get('dueDate').toString(),
+            completedOnTime: true,
+            note: fd.get('note').toString().trim()
+          });
+          saveState();
+          closeModal();
+          renderApp();
+          showToast('Задача создана');
+        });
+      }
+
+      function openCompleteTaskModal(taskId) {
+        const task = state.tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        openModal('Факт выполнения задачи', `
+          <form id="form-complete-task" class="space-y-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-sm font-bold">${escapeHtml(task.title)}</div>
+              <div class="text-xs text-slate-500 mt-1">План: <strong>${task.planQty} ${escapeHtml(task.unit)}</strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Фактически выполнено *</label>
+                <input name="actualQty" type="number" min="0" value="${task.actualQty || task.planQty}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ошибок / брака</label>
+                <input name="errors" type="number" min="0" value="${task.errors}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Статус</label>
+              <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="done" ${task.status !== 'overdue' ? 'selected' : ''}>Выполнена</option>
+                <option value="in_progress">В работе</option>
+                <option value="overdue" ${task.status === 'overdue' ? 'selected' : ''}>Просрочена</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Комментарий</label>
+              <textarea name="note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${escapeHtml(task.note || '')}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Сохранить и пересчитать</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('form-complete-task').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          task.actualQty = Math.max(0, Number(fd.get('actualQty')));
+          task.errors = Math.max(0, Number(fd.get('errors')));
+          task.status = fd.get('status').toString();
+          task.completedOnTime = task.status !== 'overdue';
+          task.note = fd.get('note').toString().trim();
+          saveState();
+          closeModal();
+          renderApp();
+          showToast('KPI и премии пересчитаны');
+        });
+      }
+
+      function openShiftDataModal() {
+        const today = new Date().toISOString().split('T')[0];
+        openModal('Быстрый ввод итогов смены', `
+          <form id="form-shift-entry" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Отдел</label>
+                <select name="deptId" id="se-dept" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  ${state.departments.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Смена</label>
+                <select name="shift" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  <option value="day">Дневная (08–20)</option>
+                  <option value="night">Ночная (20–08)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Ответственный сотрудник</label>
+              <select name="empId" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                ${state.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${escapeHtml(e.role)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">План</label>
+                <input name="planQty" id="se-plan" type="number" min="1" value="${state.departments[0]?.dailyTarget || 100}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Факт *</label>
+                <input name="actualQty" type="number" min="0" value="${state.departments[0]?.dailyTarget || 100}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ошибки</label>
+                <input name="errors" type="number" min="0" value="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Комментарий</label>
+              <input name="comment" placeholder="Краткий итог смены..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Внести итоги</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('se-dept').addEventListener('change', (e) => {
+          const d = state.departments.find(x => x.id === e.target.value);
+          if (d) document.getElementById('se-plan').value = d.dailyTarget;
+        });
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('form-shift-entry').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const deptId = fd.get('deptId').toString();
+          const dept = state.departments.find(d => d.id === deptId);
+          const shift = fd.get('shift').toString();
+          state.tasks.unshift({
+            id: 't-shift-' + Date.now(),
+            title: `Итоги смены (${shift === 'night' ? 'Ночь' : 'День'}): ${dept ? dept.name : 'Склад'}`,
+            deptId,
+            empId: fd.get('empId').toString(),
+            shift,
+            planQty: Math.max(1, Number(fd.get('planQty'))),
+            actualQty: Math.max(0, Number(fd.get('actualQty'))),
+            unit: dept ? dept.unit : 'ед.',
+            errors: Math.max(0, Number(fd.get('errors'))),
+            priority: 'medium',
+            status: 'done',
+            dueDate: today,
+            completedOnTime: true,
+            note: fd.get('comment').toString().trim() || 'Быстрый ввод итогов смены.'
+          });
+          saveState();
+          closeModal();
+          renderApp();
+          showToast('Итоги смены внесены в аналитику');
+        });
+      }
+
+      function openEmployeeModal(empId = null) {
+        const emp = empId ? state.employees.find(e => e.id === empId) : null;
+        openModal(emp ? 'Профиль и премия сотрудника' : 'Новый сотрудник', `
+          <form id="form-emp" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ФИО *</label>
+              <input name="name" required value="${escapeHtml(emp ? emp.name : '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Должность *</label>
+                <input name="role" required value="${escapeHtml(emp ? emp.role : '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Отдел</label>
+                <select name="deptId" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  ${state.departments.map(d => `<option value="${d.id}" ${emp && emp.deptId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Баз. премия (${escapeHtml(state.formulas.currency)})</label>
+                <input name="baseBonus" type="number" min="0" value="${emp ? emp.baseBonus : 300}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Дисциплина (%)</label>
+                <input name="discipline" type="number" min="0" max="100" value="${emp ? emp.discipline : 95}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Переработка (ч)</label>
+                <input name="overtimeHours" type="number" min="0" value="${emp ? (emp.overtimeHours || 0) : 0}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Сохранить</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('form-emp').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            name: fd.get('name').toString().trim(),
+            role: fd.get('role').toString().trim(),
+            deptId: fd.get('deptId').toString(),
+            baseBonus: Math.max(0, Number(fd.get('baseBonus'))),
+            discipline: clamp(Number(fd.get('discipline')), 0, 100),
+            overtimeHours: Math.max(0, Number(fd.get('overtimeHours')))
+          };
+          if (emp) {
+            Object.assign(emp, payload);
+            showToast('Данные сотрудника обновлены');
+          } else {
+            state.employees.push({
+              id: 'emp-' + Date.now(),
+              schedule: { Mon: 'day', Tue: 'day', Wed: 'day', Thu: 'day', Fri: 'off', Sat: 'off', Sun: 'day' },
+              ...payload
+            });
+            showToast('Сотрудник добавлен');
+          }
+          saveState();
+          closeModal();
+          renderApp();
+        });
+      }
+
+      function openDepartmentModal(deptId = null) {
+        const dept = deptId ? state.departments.find(d => d.id === deptId) : null;
+        openModal(dept ? 'Настройка отдела' : 'Новый отдел', `
+          <form id="form-dept" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Название отдела *</label>
+              <input name="name" required value="${escapeHtml(dept ? dept.name : '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Код</label>
+                <input name="code" maxlength="4" required value="${escapeHtml(dept ? dept.code : 'ЗОН')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">План/день</label>
+                <input name="dailyTarget" type="number" min="1" required value="${dept ? dept.dailyTarget : 100}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ед. изм.</label>
+                <input name="unit" required value="${escapeHtml(dept ? dept.unit : 'ед.')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Сохранить</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('form-dept').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            name: fd.get('name').toString().trim(),
+            code: fd.get('code').toString().trim().toUpperCase(),
+            dailyTarget: Math.max(1, Number(fd.get('dailyTarget'))),
+            unit: fd.get('unit').toString().trim()
+          };
+          if (dept) {
+            Object.assign(dept, payload);
+            showToast('Отдел обновлён');
+          } else {
+            const palette = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+            state.departments.push({ id: 'dept-' + Date.now(), color: palette[state.departments.length % palette.length], ...payload });
+            showToast('Отдел создан');
+          }
+          saveState();
+          closeModal();
+          renderApp();
+        });
+      }
+
+      function openManagerKpiModal(mkpiId = null) {
+        const item = mkpiId ? state.managerKPIs.find(k => k.id === mkpiId) : null;
+        const isAuto = item && item.mode !== 'manual';
+
+        openModal(item ? 'Изменить личный KPI' : 'Новый личный KPI', `
+          <form id="form-mkpi" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Название *</label>
+              <input name="name" required value="${escapeHtml(item ? item.name : '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Категория</label>
+                <input name="category" required value="${escapeHtml(item ? item.category : 'Управление')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Вес (%)</label>
+                <input name="weight" type="number" min="1" max="100" required value="${item ? item.weight : 10}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Цель</label>
+                <input name="target" type="number" min="1" required value="${item ? item.target : 100}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Факт ${isAuto ? '(авто)' : ''}</label>
+                <input name="current" type="number" step="0.1" min="0" value="${item ? item.current : 90}" ${isAuto ? 'disabled' : 'required'} class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm disabled:opacity-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ед. изм.</label>
+                <input name="unit" required value="${escapeHtml(item ? item.unit : '%')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Описание</label>
+              <textarea name="description" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${escapeHtml(item ? item.description : '')}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Сохранить</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('form-mkpi').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            name: fd.get('name').toString().trim(),
+            category: fd.get('category').toString().trim(),
+            weight: Math.max(1, Number(fd.get('weight'))),
+            target: Math.max(1, Number(fd.get('target'))),
+            unit: fd.get('unit').toString().trim(),
+            description: fd.get('description').toString().trim()
+          };
+          if (!isAuto) payload.current = Math.max(0, Number(fd.get('current')));
+          if (item) Object.assign(item, payload);
+          else state.managerKPIs.push({ id: 'mkpi-' + Date.now(), mode: 'manual', ...payload });
+          saveState();
+          closeModal();
+          renderApp();
+          showToast('Личный KPI сохранён');
+        });
+      }
+
+      // =========================================================================
+      // 10. ПРИВЯЗКА СОБЫТИЙ АКТИВНОГО ЭКРАНА
+      // =========================================================================
+      function attachViewEvents() {
+        // Переходы по карточкам
+        document.querySelectorAll('[data-goto]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.activeView = el.dataset.goto;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Задачи (общие кнопки)
+        document.querySelectorAll('[data-complete-task]').forEach(b => b.addEventListener('click', () => openCompleteTaskModal(b.dataset.completeTask)));
+        document.querySelectorAll('[data-delete-task]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.deleteTask;
+            openConfirmModal('Удалить задачу?', 'Все KPI будут пересчитаны без этой задачи.', () => {
+              state.tasks = state.tasks.filter(t => t.id !== id);
+              saveState();
+              renderApp();
+              showToast('Задача удалена', 'info');
+            });
+          });
+        });
+
+        // Дашборд
+        const bDashShift = document.getElementById('btn-dash-shift');
+        if (bDashShift) bDashShift.addEventListener('click', openShiftDataModal);
+        const bDashCopy = document.getElementById('btn-dash-copy-report');
+        if (bDashCopy) bDashCopy.addEventListener('click', generateAndCopyReport);
+        const bDashExp = document.getElementById('btn-dash-export-excel');
+        if (bDashExp) bDashExp.addEventListener('click', exportEmployeesCSV);
+
+        // Мои KPI
+        const bAddMkpi = document.getElementById('btn-add-manager-kpi');
+        if (bAddMkpi) bAddMkpi.addEventListener('click', () => openManagerKpiModal());
+        const inpMgrBonus = document.getElementById('input-manager-base-bonus');
+        if (inpMgrBonus) {
+          inpMgrBonus.addEventListener('change', (e) => {
+            state.managerProfile.baseBonus = Math.max(0, Number(e.target.value));
+            saveState();
+            renderApp();
+            showToast('Базовая премия начальника обновлена');
+          });
+        }
+        document.querySelectorAll('[data-edit-mkpi]').forEach(b => b.addEventListener('click', () => openManagerKpiModal(b.dataset.editMkpi)));
+        document.querySelectorAll('[data-delete-mkpi]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.deleteMkpi;
+            openConfirmModal('Удалить показатель?', 'Показатель будет убран из вашей карты KPI.', () => {
+              state.managerKPIs = state.managerKPIs.filter(k => k.id !== id);
+              saveState();
+              renderApp();
+            });
+          });
+        });
+        document.querySelectorAll('[data-mkpi-slider]').forEach(s => {
+          s.addEventListener('change', (e) => {
+            const item = state.managerKPIs.find(k => k.id === e.target.dataset.mkpiSlider);
+            if (item) {
+              item.current = Number(e.target.value);
+              saveState();
+              renderApp();
+              showToast(`Обновлено: ${item.name} = ${item.current}`);
+            }
+          });
+        });
+
+        // Фильтры задач
+        const fTaskSearch = document.getElementById('filter-task-search');
+        if (fTaskSearch) {
+          fTaskSearch.addEventListener('input', (e) => {
+            state.filters.taskSearch = e.target.value;
+            renderApp();
+            const el = document.getElementById('filter-task-search');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+        const fTaskDept = document.getElementById('filter-task-dept');
+        if (fTaskDept) fTaskDept.addEventListener('change', (e) => { state.filters.taskDept = e.target.value; renderApp(); });
+        const fTaskShift = document.getElementById('filter-task-shift');
+        if (fTaskShift) fTaskShift.addEventListener('change', (e) => { state.filters.taskShift = e.target.value; renderApp(); });
+        const fTaskStatus = document.getElementById('filter-task-status');
+        if (fTaskStatus) fTaskStatus.addEventListener('change', (e) => { state.filters.taskStatus = e.target.value; renderApp(); });
+        const bTaskNew = document.getElementById('btn-tasks-add-new');
+        if (bTaskNew) bTaskNew.addEventListener('click', () => openNewTaskModal());
+        const bTaskExp = document.getElementById('btn-tasks-export');
+        if (bTaskExp) bTaskExp.addEventListener('click', exportTasksCSV);
+
+        // Смены и график
+        const fShiftDept = document.getElementById('filter-shift-dept');
+        if (fShiftDept) fShiftDept.addEventListener('change', (e) => { state.filters.shiftDept = e.target.value; renderApp(); });
+        const bExpSched = document.getElementById('btn-export-schedule');
+        if (bExpSched) bExpSched.addEventListener('click', exportScheduleCSV);
+
+        document.querySelectorAll('[data-toggle-shift]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [empId, dayKey] = btn.dataset.toggleShift.split('|');
+            const emp = state.employees.find(e => e.id === empId);
+            if (!emp) return;
+            if (!emp.schedule) emp.schedule = {};
+            const curr = emp.schedule[dayKey] || 'off';
+            const next = SHIFT_CYCLE[(SHIFT_CYCLE.indexOf(curr) + 1) % SHIFT_CYCLE.length];
+            emp.schedule[dayKey] = next;
+            saveState();
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-overtime-emp]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const emp = state.employees.find(x => x.id === e.target.dataset.overtimeEmp);
+            if (emp) {
+              emp.overtimeHours = Math.max(0, Number(e.target.value));
+              saveState();
+              renderApp();
+              showToast(`Переработка для ${emp.name}: ${emp.overtimeHours} ч`);
+            }
+          });
+        });
+
+        // Отделы
+        const bAddDept = document.getElementById('btn-add-dept');
+        if (bAddDept) bAddDept.addEventListener('click', () => openDepartmentModal());
+        const bDeptShift = document.getElementById('btn-dept-shift-log');
+        if (bDeptShift) bDeptShift.addEventListener('click', openShiftDataModal);
+        const bExpDepts = document.getElementById('btn-export-depts');
+        if (bExpDepts) bExpDepts.addEventListener('click', exportDepartmentsCSV);
+        document.querySelectorAll('[data-edit-dept]').forEach(b => b.addEventListener('click', () => openDepartmentModal(b.dataset.editDept)));
+
+        // Сотрудники и премии
+        const fEmpSearch = document.getElementById('filter-emp-search');
+        if (fEmpSearch) {
+          fEmpSearch.addEventListener('input', (e) => {
+            state.filters.empSearch = e.target.value;
+            renderApp();
+            const el = document.getElementById('filter-emp-search');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+        const fEmpDept = document.getElementById('filter-emp-dept');
+        if (fEmpDept) fEmpDept.addEventListener('change', (e) => { state.filters.empDept = e.target.value; renderApp(); });
+        const bAddEmp = document.getElementById('btn-add-emp');
+        if (bAddEmp) bAddEmp.addEventListener('click', () => openEmployeeModal());
+        const bExpEmp = document.getElementById('btn-export-emp-csv');
+        if (bExpEmp) bExpEmp.addEventListener('click', exportEmployeesCSV);
+        document.querySelectorAll('[data-edit-emp]').forEach(b => b.addEventListener('click', () => openEmployeeModal(b.dataset.editEmp)));
+        document.querySelectorAll('[data-assign-task-emp]').forEach(b => b.addEventListener('click', () => openNewTaskModal(b.dataset.assignTaskEmp)));
+        document.querySelectorAll('[data-delete-emp]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.deleteEmp;
+            openConfirmModal('Удалить сотрудника?', 'Сотрудник будет убран из команды и табеля.', () => {
+              state.employees = state.employees.filter(e => e.id !== id);
+              saveState();
+              renderApp();
+              showToast('Сотрудник удалён', 'info');
+            });
+          });
+        });
+
+        // Формулы и экспорт
+        const bExp1 = document.getElementById('exp-emp-btn');
+        if (bExp1) bExp1.addEventListener('click', exportEmployeesCSV);
+        const bExp2 = document.getElementById('exp-tasks-btn');
+        if (bExp2) bExp2.addEventListener('click', exportTasksCSV);
+        const bExp3 = document.getElementById('exp-depts-btn');
+        if (bExp3) bExp3.addEventListener('click', exportDepartmentsCSV);
+        const bExp4 = document.getElementById('exp-sched-btn');
+        if (bExp4) bExp4.addEventListener('click', exportScheduleCSV);
+        const bBackup = document.getElementById('btn-backup-json');
+        if (bBackup) bBackup.addEventListener('click', exportBackupJSON);
+        const bRestore = document.getElementById('btn-restore-json');
+        if (bRestore) bRestore.addEventListener('click', () => document.getElementById('input-import-json').click());
+
+        const formFormulas = document.getElementById('form-formulas');
+        if (formFormulas) {
+          formFormulas.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            state.formulas = {
+              ...state.formulas,
+              currency: fd.get('currency').toString(),
+              empWeightPerf: Math.max(0, Number(fd.get('empWeightPerf'))),
+              empWeightAcc: Math.max(0, Number(fd.get('empWeightAcc'))),
+              empWeightDisc: Math.max(0, Number(fd.get('empWeightDisc'))),
+              deptWeightPerf: Math.max(0, Number(fd.get('deptWeightPerf'))),
+              deptWeightAcc: Math.max(0, Number(fd.get('deptWeightAcc'))),
+              deptWeightSla: Math.max(0, Number(fd.get('deptWeightSla'))),
+              taskErrorPenalty: Math.max(0, Number(fd.get('taskErrorPenalty'))),
+              taskOverduePenalty: Math.max(0, Number(fd.get('taskOverduePenalty'))),
+              maxKpiCap: clamp(Number(fd.get('maxKpiCap')), 100, 200),
+              bonusTierMidMin: Number(fd.get('bonusTierMidMin')),
+              bonusTierMidMult: Number(fd.get('bonusTierMidMult')),
+              bonusTierNormMin: Number(fd.get('bonusTierNormMin')),
+              bonusTierNormMult: Number(fd.get('bonusTierNormMult')),
+              bonusTierHighMin: Number(fd.get('bonusTierHighMin')),
+              bonusTierHighMult: Number(fd.get('bonusTierHighMult')),
+              bonusErrorDeduction: Math.max(0, Number(fd.get('bonusErrorDeduction'))),
+              bonusAbsentDeduction: Math.max(0, Number(fd.get('bonusAbsentDeduction'))),
+              overtimeHourRate: Math.max(0, Number(fd.get('overtimeHourRate')))
+            };
+            saveState();
+            renderApp();
+            showToast('Новые формулы применены ко всему складу');
+          });
+        }
+
+        const bResetFormulas = document.getElementById('btn-reset-formulas');
+        if (bResetFormulas) {
+          bResetFormulas.addEventListener('click', () => {
+            state.formulas = getDefaultState().formulas;
+            saveState();
+            renderApp();
+            showToast('Формулы сброшены к стандартным', 'info');
+          });
+        }
+
+        // Инпуты симулятора
+        ['sim-plan', 'sim-actual', 'sim-errors', 'sim-disc', 'sim-bonus', 'sim-ot'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('change', () => {
+            state.simulator = {
+              plan: Math.max(1, Number(document.getElementById('sim-plan').value)),
+              actual: Math.max(0, Number(document.getElementById('sim-actual').value)),
+              errors: Math.max(0, Number(document.getElementById('sim-errors').value)),
+              discipline: clamp(Number(document.getElementById('sim-disc').value), 0, 100),
+              baseBonus: Math.max(0, Number(document.getElementById('sim-bonus').value)),
+              overtimeHours: Math.max(0, Number(document.getElementById('sim-ot').value))
+            };
+            saveState();
+            renderApp();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 11. ТЕМА И ГЛОБАЛЬНАЯ ИНИЦИАЛИЗАЦИЯ
+      // =========================================================================
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+        document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      }
+
+      function initGlobalEvents() {
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeView = btn.dataset.nav;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        document.getElementById('btn-mobile-more').addEventListener('click', openMobileMenuModal);
+        document.getElementById('btn-quick-task').addEventListener('click', () => openNewTaskModal());
+        document.getElementById('btn-quick-shift').addEventListener('click', openShiftDataModal);
+        document.getElementById('btn-shift-entry-sidebar').addEventListener('click', openShiftDataModal);
+        document.getElementById('btn-export-excel-sidebar').addEventListener('click', exportEmployeesCSV);
+        document.getElementById('btn-copy-report-sidebar').addEventListener('click', generateAndCopyReport);
+
+        document.getElementById('btn-reset-demo-sidebar').addEventListener('click', () => {
+          openConfirmModal('Сбросить к демо-данным?', 'Все внесённые изменения будут заменены на исходный пример склада.', () => {
+            state = getDefaultState();
+            saveState();
+            applyTheme(state.theme);
+            renderApp();
+            showToast('Демо-данные восстановлены', 'info');
+          });
+        });
+
+        // Импорт JSON-бэкапа
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed.departments || !parsed.employees || !parsed.tasks) throw new Error('Неверный формат');
+              state = { ...getDefaultState(), ...parsed };
+              saveState();
+              applyTheme(state.theme);
+              renderApp();
+              showToast('Резервная копия успешно загружена');
+            } catch (err) {
+              showToast('Ошибка: некорректный JSON-файл', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(state.theme);
+          saveState();
+          if (state.activeView === 'dashboard') renderApp();
+        });
+
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-overlay') closeModal();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            if (state.activeView === 'dashboard') {
+              const m = computeAllMetrics();
+              renderDepartmentChart('chart-departments', m.departmentStats);
+              renderTrendChart('chart-trend', state.history);
+            }
+          }, 180);
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        applyTheme(state.theme);
+        initGlobalEvents();
+        renderApp();
+      });
+    })();
+  </script>
+</body>
+</html>
